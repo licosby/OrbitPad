@@ -23,8 +23,8 @@ export function StoveMonitor({
     LEVELS[(LEVELS.indexOf(cur) + 1) % LEVELS.length];
 
   return (
-    <div className="rounded-xl bg-stone-soft/75 border border-stone-border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+    <div className="rounded-xl bg-stone-soft border border-stone-border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Flame
             className={`h-4 w-4 shrink-0 ${
@@ -46,10 +46,10 @@ export function StoveMonitor({
           type="button"
           onClick={onAllOff}
           disabled={activeCount === 0}
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             activeCount > 0
               ? 'bg-red-alert text-white hover:brightness-105'
-              : 'bg-ivory border border-stone-border text-taupe opacity-60 cursor-not-allowed'
+              : 'bg-stone-soft border border-stone-border text-taupe opacity-60 cursor-not-allowed'
           }`}
         >
           <Power className="h-3 w-3" />
@@ -64,9 +64,9 @@ export function StoveMonitor({
             burner.level === 'High'
               ? 'border-red-alert bg-red-alert/12 text-red-alert'
               : burner.level === 'Med'
-              ? 'border-amber-warn bg-amber-warn/18 text-[#7A4F04]'
+              ? 'border-amber-warn bg-amber-warn/20 text-amber-ink'
               : burner.level === 'Simmer'
-              ? 'border-[#C99B3B] bg-[#FFF4D6] text-[#7A4F04]'
+              ? 'border-amber-warn bg-amber-warn/20 text-amber-ink'
               : 'border-stone-border bg-ivory text-taupe';
 
           return (
@@ -81,7 +81,7 @@ export function StoveMonitor({
                 {burner.label}
               </span>
               <span
-                className={`mt-1.5 flex h-7 w-7 items-center justify-center rounded-full border-2 ${
+                className={`mt-2 flex h-7 w-7 items-center justify-center rounded-full border-2 ${
                   isHot
                     ? burner.level === 'High'
                       ? 'border-red-alert/80 bg-red-alert/20'

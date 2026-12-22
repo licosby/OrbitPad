@@ -36,15 +36,15 @@ export function SmallAppliancesCard({
   return (
     <article
       aria-label="Small Kitchen Appliances"
-      className="flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+      className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-[15.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
+            <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Small Appliances
             </h3>
-            <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 font-mono text-xs font-semibold text-charcoal-ink tabular-nums whitespace-nowrap">
+            <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-1 font-mono text-xs font-semibold text-charcoal-ink tabular-nums whitespace-nowrap">
               {activeCount}/{items.length} On · {totalWatts}W
             </span>
           </div>
@@ -57,7 +57,7 @@ export function SmallAppliancesCard({
           type="button"
           onClick={onAllOff}
           disabled={activeCount === 0}
-          className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E1DBD0] border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-stone-border border border-stone-border px-3 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
         >
           <PowerOff className="h-3 w-3" />
           <span>All Off</span>
@@ -68,14 +68,14 @@ export function SmallAppliancesCard({
         {items.map((item) => (
           <div
             key={item.id}
-            className={`flex flex-col justify-between gap-1.5 rounded-xl border px-2.5 py-2 transition-colors ${
+            className={`flex flex-col justify-between gap-2 rounded-xl border px-3 py-2 transition-colors ${
               item.on
                 ? 'bg-[#FFF9E8] border-amber-warn/50'
-                : 'bg-stone-soft/70 border-stone-border'
+                : 'bg-stone-soft border-stone-border'
             }`}
           >
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 {getApplianceIcon(item.id)}
                 <span className="text-[12px] font-bold text-charcoal-ink truncate">
                   {item.name}

@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ShieldCheck, WifiOff } from 'lucide-react';
-import { AddRoomModal } from './components/AddRoomModal';
 import { AllRoomsStrip } from './components/AllRoomsStrip';
-import { AuditLogModal } from './components/AuditLogModal';
+const AddRoomModal = lazy(() =>
+  import('./components/AddRoomModal').then((m) => ({ default: m.AddRoomModal }))
+);
+const AuditLogModal = lazy(() =>
+  import('./components/AuditLogModal').then((m) => ({ default: m.AuditLogModal }))
+);
 import { CustomRoomPanel } from './components/CustomRoomPanel';
 import { DeviceGrid } from './components/DeviceGrid';
 import { LocalCommandBar } from './components/LocalCommandBar';
@@ -310,8 +314,9 @@ export default function App() {
     [state.selectedRoom]
   );
 
-  // Initialize Hugging Face local AI Web Worker (standby until user clicks Cache)
-  useEffect(() => {
+  // Defer Hugging Face local AI Web Worker initialization so first paint stays fast
+  const ensureWorker = useCallback(() => {
+    if (workerRef.current) return workerRef.current;
     try {
       const worker = new Worker(
         new URL('./workers/aiWorker.ts', import.meta.url),
@@ -333,18 +338,51 @@ export default function App() {
         workerRef.current = null;
       };
       workerRef.current = worker;
-      return () => {
-        worker.terminate();
-        workerRef.current = null;
-      };
+      return worker;
     } catch {
       workerRef.current = null;
-      return undefined;
+      return null;
     }
   }, []);
 
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let timerId: number | null = null;
+    let idleId: number | null = null;
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(
+        () => {
+          ensureWorker();
+        },
+        { timeout: 2500 }
+      );
+    } else {
+      timerId = window.setTimeout(() => {
+        ensureWorker();
+      }, 1500);
+    }
+
+    return () => {
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+      if (workerRef.current) {
+        workerRef.current.terminate();
+        workerRef.current = null;
+      }
+    };
+  }, [ensureWorker]);
+
   const handleLoadModels = useCallback(() => {
-    if (!workerRef.current) {
+    const worker = ensureWorker();
+    if (!worker) {
       setModelStatus({
         state: 'fallback',
         backend: 'Local Rules',
@@ -353,7 +391,7 @@ export default function App() {
       });
       return;
     }
-    workerRef.current.postMessage({ type: 'INIT_MODELS' });
+    worker.postMessage({ type: 'INIT_MODELS' });
     appendLog(
       'Local model cache requested',
       'Caching local command engine on-device for offline use.',
@@ -361,7 +399,7 @@ export default function App() {
       'ai',
       'All Home'
     );
-  }, [appendLog]);
+  }, [appendLog, ensureWorker]);
 
   const handleDismissActivity = useCallback((id: string) => {
     setActivity((prev) =>
@@ -1280,7 +1318,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-putty text-charcoal-ink">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2.5 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24 min-w-0">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-cobalt focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-white focus:shadow-[var(--shadow-modal)] focus:outline-2 focus:outline-offset-2 focus:outline-white"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 pt-3 pb-20 sm:px-5 sm:pt-4 sm:pb-24 min-w-0">
         {/* 1. Top Pill Navigation Bar */}
         <TopNav
           selectedRoom={state.selectedRoom}
@@ -1372,7 +1416,7 @@ export default function App() {
           onOpenAddRoom={() => setAddRoomOpen(true)}
         />
 
-        <main className="flex flex-col gap-2.5">
+        <main id="main-content" tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
           {activeCustomRoom ? (
             <CustomRoomPanel
               room={activeCustomRoom}
@@ -1630,7 +1674,7 @@ export default function App() {
           )}
 
           <div
-            className={`grid grid-cols-1 gap-2.5 items-stretch ${
+            className={`grid grid-cols-1 gap-3 items-stretch ${
               state.selectedRoom === 'Bathroom'
                 ? 'lg:grid-cols-1'
                 : !isAll && isCameraAllowedForRoom(state.selectedRoom)
@@ -2743,7 +2787,7 @@ export default function App() {
         {/* 6. Quiet Bottom Outage Simulation Control */}
         <section
           aria-label="Offline simulation controls"
-          className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-stone-soft/80 border border-stone-border px-4 py-3"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-stone-soft border border-stone-border px-4 py-3"
         >
           <div className="min-w-0">
             <div className="text-[13px] font-semibold text-charcoal-ink">
@@ -2771,8 +2815,8 @@ export default function App() {
             aria-pressed={state.ispOutage}
             className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
               state.ispOutage
-                ? 'bg-amber-warn border-[#C68B1B] text-charcoal-ink hover:bg-[#C68B1B]'
-                : 'bg-ivory border-stone-border text-charcoal-ink hover:bg-white'
+                ? 'bg-amber-warn border-amber-warn text-charcoal-ink hover:brightness-95'
+                : 'bg-stone-soft border-stone-border text-charcoal-ink hover:bg-stone-border'
             }`}
           >
             {state.ispOutage ? (
@@ -2787,20 +2831,26 @@ export default function App() {
         {/* 7. Trust Footer with Legal & Contact Modals */}
         <TrustFooter />
 
-        <AddRoomModal
-          open={addRoomOpen}
-          onClose={() => setAddRoomOpen(false)}
-          onAddRoom={handleAddCustomRoom}
-        />
+        <Suspense fallback={null}>
+          {addRoomOpen && (
+            <AddRoomModal
+              open={addRoomOpen}
+              onClose={() => setAddRoomOpen(false)}
+              onAddRoom={handleAddCustomRoom}
+            />
+          )}
 
-        <AuditLogModal
-          open={auditLogOpen}
-          onClose={() => setAuditLogOpen(false)}
-          activity={activity}
-          onDismissActivity={handleDismissActivity}
-          initialRoom={state.selectedRoom}
-          localOverride={state.localOverride}
-        />
+          {auditLogOpen && (
+            <AuditLogModal
+              open={auditLogOpen}
+              onClose={() => setAuditLogOpen(false)}
+              activity={activity}
+              onDismissActivity={handleDismissActivity}
+              initialRoom={state.selectedRoom}
+              localOverride={state.localOverride}
+            />
+          )}
+        </Suspense>
       </div>
     </div>
   );

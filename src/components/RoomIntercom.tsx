@@ -82,7 +82,7 @@ export function RoomIntercom({
   return (
     <article
       aria-label="Room Intercom"
-      className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
+      className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
         highlighted
           ? 'border-cobalt ring-2 ring-cobalt/20'
           : 'border-stone-border'
@@ -94,12 +94,12 @@ export function RoomIntercom({
             <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Room Intercom
             </h3>
-            <p className="text-xs text-taupe mt-0.5">
+            <p className="text-xs text-taupe mt-1">
               Old-School Wall-to-Wall Intercom
             </p>
           </div>
           {talking && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-cobalt/12 px-2 py-0.5 font-mono text-xs font-semibold text-cobalt whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-cobalt/12 px-2 py-1 font-mono text-xs font-semibold text-cobalt whitespace-nowrap">
               <Radio className="h-3 w-3" />
               TX LIVE
             </span>
@@ -107,7 +107,7 @@ export function RoomIntercom({
         </div>
 
         {/* Speaker Grille + Room Selector Pills */}
-        <div className="mt-3.5 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3">
           {/* Tactile perforated intercom grille */}
           <div
             aria-hidden="true"
@@ -115,7 +115,7 @@ export function RoomIntercom({
               talking
                 ? 'bg-[#E8EEF9] border-cobalt/50'
                 : 'bg-stone-soft border-stone-border'
-            } shadow-[inset_0_2px_4px_rgba(31,36,33,0.12)]`}
+            }`}
           >
             {talking ? (
               <div className="flex h-8 items-center gap-[2px]">
@@ -131,7 +131,7 @@ export function RoomIntercom({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-5 gap-2">
                 {Array.from({ length: 25 }).map((_, i) => (
                   <span
                     key={i}
@@ -143,7 +143,7 @@ export function RoomIntercom({
           </div>
 
           {/* Room Targets */}
-          <div className="flex flex-wrap gap-1.5 min-w-0">
+          <div className="flex flex-wrap gap-2 min-w-0">
             {targets.map((room) => {
               const active = target === room;
               return (
@@ -153,10 +153,10 @@ export function RoomIntercom({
                   onClick={() => onSelectTarget(room)}
                   aria-pressed={active}
                   disabled={micMute}
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                     active
-                      ? 'bg-cobalt text-white shadow-xs'
-                      : 'bg-stone-soft text-charcoal-ink hover:bg-[#E0DAD0]'
+                      ? 'bg-cobalt text-white'
+                      : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
                   }`}
                 >
                   {room}
@@ -186,12 +186,12 @@ export function RoomIntercom({
             if (e.key === ' ' || e.key === 'Enter') stopTalk();
           }}
           aria-label={`Hold to talk intercom to ${target}`}
-          className={`flex flex-1 min-w-[148px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[12.5px] font-bold transition-all select-none touch-none ${
+          className={`flex flex-1 min-w-[148px] items-center justify-center gap-2 rounded-full px-4 py-3 text-[12.5px] font-bold transition-all select-none touch-none ${
             micMute
-              ? 'bg-[#DDD7CD] text-taupe cursor-not-allowed'
+              ? 'bg-stone-soft text-taupe cursor-not-allowed'
               : talking
-              ? 'bg-cobalt-dark text-white scale-[0.98] shadow-[inset_0_2px_4px_rgba(0,0,0,0.25)] cursor-pointer'
-              : 'bg-cobalt text-white hover:bg-cobalt-dark shadow-[0_2px_8px_rgba(43,89,195,0.3)] cursor-pointer'
+              ? 'bg-cobalt-dark text-white scale-[0.98] cursor-pointer'
+              : 'bg-cobalt text-white hover:bg-cobalt-dark shadow-[var(--shadow-card)] cursor-pointer'
           }`}
         >
           {micMute ? (
@@ -210,7 +210,7 @@ export function RoomIntercom({
         </button>
 
         <span
-          className="rounded-full bg-stone-soft border border-stone-border px-2.5 py-1.5 font-mono text-xs font-medium text-charcoal-ink whitespace-nowrap"
+          className="rounded-full bg-stone-soft border border-stone-border px-3 py-2 font-mono text-xs font-medium text-charcoal-ink whitespace-nowrap"
           title={lastPageAt ? `Last paged at ${lastPageAt}` : 'No external audio servers'}
         >
           Local Audio Only

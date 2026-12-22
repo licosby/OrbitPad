@@ -85,13 +85,13 @@ export function RoomExtras({
       aq.label === 'Good'
         ? 'bg-sage/20 text-pine border-sage/35'
         : aq.label === 'Moderate'
-        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-amber-ink border-amber-warn/40'
         : 'bg-red-alert/15 text-red-alert border-red-alert/35';
     const closetBadge =
       closet.label === 'Fresh'
         ? 'bg-sage/20 text-pine border-sage/35'
         : closet.label === 'Watch'
-        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-amber-ink border-amber-warn/40'
         : 'bg-red-alert/15 text-red-alert border-red-alert/35';
     const closetBar =
       closet.label === 'Musty Risk'
@@ -103,7 +103,7 @@ export function RoomExtras({
     return (
       <section
         aria-label="Bedroom Air Quality, Closet Moisture and Sleep Controls"
-        className="flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
+        className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -331,7 +331,7 @@ export function RoomExtras({
     return (
       <section
         aria-label="Library Reading and Study Controls"
-        className="flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
+        className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -478,13 +478,13 @@ export function RoomExtras({
       bacteria.level === 'High'
         ? 'bg-red-alert/15 text-red-alert border-red-alert/30'
         : bacteria.level === 'Elevated'
-        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-amber-ink border-amber-warn/40'
         : 'bg-sage/20 text-pine border-sage/35';
 
     return (
       <section
         aria-label="Bathroom Environment, Privacy and Hygiene Monitor"
-        className="flex flex-col gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+        className="flex flex-col gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
       >
         {/* Header + Zero Cameras Guarantee */}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -616,7 +616,7 @@ export function RoomExtras({
                           fresh
                             ? 'text-pine font-semibold'
                             : overdue
-                            ? 'text-[#9A6808] font-semibold'
+                            ? 'text-amber-ink font-semibold'
                             : 'text-taupe'
                         }`}
                       >
@@ -696,7 +696,7 @@ export function RoomExtras({
   return (
     <section
       aria-label="Kitchen Appliances and Ventilation"
-      className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 h-full"
+      className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
     >
       <div className="flex items-center justify-between gap-2">
         <div>

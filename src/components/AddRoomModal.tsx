@@ -49,7 +49,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-room-title"
-        className="w-full max-w-lg rounded-2xl bg-ivory border border-stone-border shadow-[0_24px_60px_-16px_rgba(31,36,33,0.4)] p-5"
+        className="w-full max-w-lg rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-modal)] p-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -59,7 +59,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
             >
               Add Room to Panel
             </h2>
-            <p className="text-[12px] text-taupe mt-0.5">
+            <p className="text-[12px] text-taupe mt-1">
               Expand your wall console for any size home — saved locally on device.
             </p>
           </div>
@@ -67,7 +67,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close add room dialog"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#DFD9CE] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -78,18 +78,18 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
           <div className="text-xs font-bold uppercase tracking-wider text-taupe mb-2">
             Quick Templates
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {CUSTOM_ROOM_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.name}
                 type="button"
                 onClick={() => submit(tpl.name, tpl.type)}
-                className="flex flex-col items-start rounded-xl bg-stone-soft/80 border border-stone-border px-2.5 py-2 text-left hover:border-cobalt hover:bg-[#EBF0FA] transition-colors cursor-pointer"
+                className="flex flex-col items-start rounded-xl bg-stone-soft border border-stone-border px-3 py-2 text-left hover:border-cobalt hover:bg-stone-border transition-colors cursor-pointer"
               >
                 <span className="text-[12px] font-bold text-charcoal-ink leading-tight">
                   {tpl.name}
                 </span>
-                <span className="mt-0.5 text-xs text-taupe leading-snug">
+                <span className="mt-1 text-xs text-taupe leading-snug">
                   {tpl.hint}
                 </span>
               </button>
@@ -135,7 +135,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
             <div className="block text-xs font-bold text-charcoal-ink mb-1.5">
               Room Profile & Sensors
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {ROOM_TYPES.map((opt) => {
                 const active = type === opt.id;
                 return (
@@ -146,8 +146,8 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
                     aria-pressed={active}
                     className={`rounded-full px-3 py-1 text-xs font-semibold border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-charcoal text-white border-charcoal'
-                        : 'bg-stone-soft text-charcoal-ink border-stone-border hover:bg-[#DFD9CE]'
+                        ? 'bg-cobalt text-white border-cobalt'
+                        : 'bg-stone-soft text-charcoal-ink border-stone-border hover:bg-stone-border'
                     }`}
                   >
                     {opt.label}
@@ -157,17 +157,17 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-stone-soft border border-stone-border px-4 py-2 text-[12px] font-semibold text-charcoal-ink hover:bg-[#DFD9CE] cursor-pointer"
+              className="rounded-full bg-stone-soft border border-stone-border px-4 py-2 text-[12px] font-semibold text-charcoal-ink hover:bg-stone-border cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-cobalt px-4 py-2 text-[12px] font-bold text-white hover:bg-cobalt-dark shadow-[0_2px_8px_rgba(43,89,195,0.3)] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-cobalt px-4 py-2 text-[12px] font-bold text-white hover:bg-cobalt-dark cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Room</span>

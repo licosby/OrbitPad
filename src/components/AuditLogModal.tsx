@@ -132,12 +132,12 @@ export function AuditLogModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-5xl max-h-[88vh] flex-col rounded-2xl bg-ivory text-charcoal-ink border border-stone-border shadow-[0_24px_64px_-16px_rgba(31,36,33,0.42)] overflow-hidden">
+      <div className="flex w-full max-w-5xl max-h-[88vh] flex-col rounded-2xl bg-ivory text-charcoal-ink border border-stone-border shadow-[var(--shadow-modal)] overflow-hidden">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-charcoal text-white px-5 py-3.5 border-b border-[#343936]">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-charcoal text-white px-5 py-4 border-b border-taupe">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cobalt text-white">
-              <ClipboardList className="h-4.5 w-4.5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cobalt text-white">
+              <ClipboardList className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -147,17 +147,17 @@ export function AuditLogModal({
                 >
                   HearthNote Audit Log
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-pine px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-pine px-3 py-1 font-mono text-xs font-semibold text-white">
                   <ShieldCheck className="h-3 w-3" />
                   0 KB Cloud
                 </span>
                 {localOverride && (
-                  <span className="rounded-full bg-amber-warn px-2 py-0.5 text-xs font-bold text-charcoal-ink">
+                  <span className="rounded-full bg-amber-warn px-2 py-1 text-xs font-bold text-charcoal-ink">
                     Override Active
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-[#C8C3B9]">
+              <p className="mt-1 text-xs text-stone-border">
                 Searchable local record of device actions, safety alerts, privacy checks, and resolutions
               </p>
             </div>
@@ -173,7 +173,7 @@ export function AuditLogModal({
                   'text/csv;charset=utf-8;'
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-xs font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-stone-soft hover:bg-stone-border border border-stone-border px-3 py-2 text-xs font-semibold text-charcoal-ink cursor-pointer transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               CSV
@@ -187,7 +187,7 @@ export function AuditLogModal({
                   'application/json'
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-xs font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-stone-soft hover:bg-stone-border border border-stone-border px-3 py-2 text-xs font-semibold text-charcoal-ink cursor-pointer transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               JSON
@@ -196,7 +196,7 @@ export function AuditLogModal({
               type="button"
               onClick={onClose}
               aria-label="Close HearthNote Audit Log"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] text-white cursor-pointer transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-soft hover:bg-stone-border border border-stone-border text-charcoal-ink cursor-pointer transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -204,12 +204,12 @@ export function AuditLogModal({
         </div>
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 px-5 py-3 bg-stone-soft/55 border-b border-stone-border/70">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 py-3 bg-stone-soft border-b border-stone-border">
           <div className="rounded-xl bg-ivory border border-stone-border px-3 py-2">
             <div className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
               Total Logged
             </div>
-            <div className="mt-0.5 text-[20px] font-bold text-charcoal-ink tabular-nums leading-tight">
+            <div className="mt-1 text-[20px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {summary.total}
             </div>
           </div>
@@ -224,8 +224,8 @@ export function AuditLogModal({
               Active Alerts
             </div>
             <div
-              className={`mt-0.5 text-[20px] font-bold tabular-nums leading-tight ${
-                summary.activeAlerts > 0 ? 'text-[#9A6700]' : 'text-charcoal-ink'
+              className={`mt-1 text-[20px] font-bold tabular-nums leading-tight ${
+                summary.activeAlerts > 0 ? 'text-amber-ink' : 'text-charcoal-ink'
               }`}
             >
               {summary.activeAlerts}
@@ -343,7 +343,7 @@ export function AuditLogModal({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E4DFD6] border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-stone-border border border-stone-border px-3 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset Filters
@@ -459,20 +459,20 @@ export function AuditLogModal({
                           <button
                             type="button"
                             onClick={() => onDismissActivity(entry.id)}
-                            className="rounded-full bg-amber-warn hover:bg-[#C3891E] min-h-[44px] px-3 py-2 text-xs font-bold text-charcoal-ink cursor-pointer transition-colors"
+                            className="rounded-full bg-amber-warn hover:brightness-95 min-h-[44px] px-3 py-2 text-xs font-bold text-charcoal-ink cursor-pointer transition-colors"
                           >
                             Dismiss
                           </button>
                         ) : entryStatus === 'resolved' ? (
-                          <span className="inline-flex rounded-full bg-pine/12 border border-pine/30 px-2 py-0.5 text-xs font-semibold text-pine">
+                          <span className="inline-flex rounded-full bg-pine/12 border border-pine/30 px-2 py-1 text-xs font-semibold text-pine">
                             Resolved
                           </span>
                         ) : entryStatus === 'active-alert' ? (
-                          <span className="inline-flex rounded-full bg-red-alert/12 border border-red-alert/35 px-2 py-0.5 text-xs font-semibold text-red-alert">
+                          <span className="inline-flex rounded-full bg-red-alert/12 border border-red-alert/35 px-2 py-1 text-xs font-semibold text-red-alert">
                             Active Alert
                           </span>
                         ) : (
-                          <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 text-xs font-medium text-taupe">
+                          <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-1 text-xs font-medium text-taupe">
                             Recorded
                           </span>
                         )}
@@ -486,7 +486,7 @@ export function AuditLogModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-soft/55 border-t border-stone-border px-5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-soft border-t border-stone-border px-5 py-3">
           <div className="text-xs text-taupe">
             Showing <span className="font-semibold text-charcoal-ink tabular-nums">{filtered.length}</span> of{' '}
             <span className="font-semibold text-charcoal-ink tabular-nums">{activity.length}</span> audit entries
@@ -495,7 +495,7 @@ export function AuditLogModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-charcoal hover:bg-[#313633] px-4 py-1.5 text-[12px] font-semibold text-white cursor-pointer transition-colors"
+            className="rounded-full bg-cobalt hover:bg-cobalt-dark px-4 py-2 text-[12px] font-semibold text-white cursor-pointer transition-colors"
           >
             Done
           </button>

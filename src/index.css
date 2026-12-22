@@ -21,8 +21,9 @@
 
   --shadow-console: 0 2px 6px rgba(31, 36, 33, 0.05), 0 10px 24px -8px rgba(31, 36, 33, 0.08);
   --shadow-card: 0 1px 3px rgba(31, 36, 33, 0.06), 0 6px 18px -6px rgba(31, 36, 33, 0.07);
-  --shadow-tactile: 0 1px 2px rgba(31, 36, 33, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --shadow-dock: 0 -2px 12px rgba(31, 36, 33, 0.06), 0 4px 20px rgba(31, 36, 33, 0.09);
+  --shadow-modal: 0 20px 50px -12px rgba(31, 36, 33, 0.35);
+  --shadow-tactile: var(--shadow-card);
+  --shadow-dock: var(--shadow-console);
 }
 
 :root {
@@ -52,8 +53,8 @@ input[type="range"].orbit-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 44px !important;
-  padding: 18px 0 !important;
+  height: 48px !important;
+  padding: 20px 0 !important;
   background-color: transparent !important;
   background-clip: content-box !important;
   background-origin: content-box !important;

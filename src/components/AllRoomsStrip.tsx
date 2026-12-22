@@ -129,7 +129,7 @@ export function AllRoomsStrip({
   return (
     <section
       aria-label="All house rooms"
-      className="w-full max-w-full overflow-hidden rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-3.5 py-2.5"
+      className="w-full max-w-full overflow-hidden rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-3"
     >
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between min-w-0">
         <div className="flex items-center gap-2 shrink-0 pr-1">
@@ -164,10 +164,10 @@ export function AllRoomsStrip({
                 type="button"
                 onClick={() => onSelectRoom(room)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
-                    ? 'bg-ivory border-cobalt text-cobalt shadow-[inset_0_-2px_0_0_#2B59C3]'
-                    : 'bg-putty/70 border-stone-border text-charcoal-ink hover:bg-stone-soft'
+                    ? 'bg-ivory border-cobalt border-b-2 text-cobalt'
+                    : 'bg-putty border-stone-border text-charcoal-ink hover:bg-stone-soft'
                 }`}
               >
                 <Icon
@@ -177,7 +177,7 @@ export function AllRoomsStrip({
                   }`}
                 />
                 <div className="leading-tight">
-                  <div className="flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
+                  <div className="flex items-center gap-1 text-xs font-bold whitespace-nowrap">
                     <span>{meta.shortLabel}</span>
                     {info.warn && (
                       <>
@@ -216,10 +216,10 @@ export function AllRoomsStrip({
                 type="button"
                 onClick={() => onSelectCustomRoom(room.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
-                    ? 'bg-ivory border-cobalt text-cobalt shadow-[inset_0_-2px_0_0_#2B59C3]'
-                    : 'bg-putty/70 border-stone-border text-charcoal-ink hover:bg-stone-soft'
+                    ? 'bg-ivory border-cobalt border-b-2 text-cobalt'
+                    : 'bg-putty border-stone-border text-charcoal-ink hover:bg-stone-soft'
                 }`}
               >
                 <Icon
@@ -229,7 +229,7 @@ export function AllRoomsStrip({
                   }`}
                 />
                 <div className="leading-tight">
-                  <div className="flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
+                  <div className="flex items-center gap-1 text-xs font-bold whitespace-nowrap">
                     <span>{room.name}</span>
                     {info.warn && (
                       <>
@@ -261,7 +261,7 @@ export function AllRoomsStrip({
         <button
           type="button"
           onClick={onOpenAddRoom}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-stone-soft border border-stone-border px-3.5 py-2 text-xs font-bold text-charcoal-ink hover:bg-[#DFD9CE] active:scale-[0.98] transition-all shrink-0 cursor-pointer whitespace-nowrap self-start lg:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-stone-soft border border-stone-border px-4 py-2 text-xs font-bold text-charcoal-ink hover:bg-stone-border active:scale-[0.98] transition-all shrink-0 cursor-pointer whitespace-nowrap self-start lg:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Add Room</span>

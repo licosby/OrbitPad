@@ -9,6 +9,7 @@
       content="Private, air-gapped smart home wall console. Control lights, climate, locks, intercom, and cameras locally with zero cloud dependency."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://hestiaos.netlify.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OrbitPad | Hestia OS" />
@@ -34,7 +35,26 @@
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "OrbitPad | Hestia OS",
+        "url": "https://hestiaos.netlify.app/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "All",
+        "description": "Private, air-gapped smart home wall console for local control of lights, climate, locks, intercom, and cameras."
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

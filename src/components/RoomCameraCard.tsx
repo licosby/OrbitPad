@@ -23,14 +23,14 @@ export function CameraFeedArt({
 }) {
   if (!enabled) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#232624] text-[#DDD7CD] px-3 text-center">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#313633] border border-[#454B47] mb-1.5">
-          <CameraOff className="h-4.5 w-4.5 text-[#A9A296]" />
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-charcoal text-stone-border px-3 text-center">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#313633] border border-[#454B47] mb-2">
+          <CameraOff className="h-4 w-4 text-stone-border" />
         </div>
         <div className="text-xs font-bold text-white tracking-tight">
           Camera Off
         </div>
-        <div className="font-mono text-xs text-[#A9A296]">
+        <div className="font-mono text-xs text-stone-border">
           Privacy Shutter Closed
         </div>
       </div>
@@ -213,14 +213,14 @@ export function RoomCameraCard({
       aria-label={headingText}
       className={`flex flex-col rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] overflow-hidden ${
         strip
-          ? 'p-1.5 gap-1.5'
+          ? 'p-2 gap-1'
           : compact
-          ? 'p-2.5 gap-2'
-          : 'p-3.5 gap-2.5 h-full'
+          ? 'p-3 gap-2'
+          : 'p-4 gap-3 h-full'
       }`}
     >
       {/* Header Row */}
-      <div className="flex items-center justify-between gap-1.5">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           {!strip && (
             <div
@@ -246,24 +246,16 @@ export function RoomCameraCard({
                 onClick={onOpenRoom}
                 className={`inline-flex min-h-[44px] min-w-[44px] items-center text-left font-bold text-charcoal-ink hover:text-cobalt transition-colors truncate cursor-pointer ${
                   strip
-                    ? 'text-xs leading-tight pl-0.5'
+                    ? 'text-xs leading-tight pl-1'
                     : compact
                     ? 'text-xs leading-tight'
-                    : 'text-[15px] leading-tight'
+                    : 'text-[16px] leading-tight'
                 }`}
               >
                 {label}
               </button>
             ) : (
-              <h3
-                className={`font-bold text-charcoal-ink truncate ${
-                  strip
-                    ? 'text-xs leading-tight pl-0.5'
-                    : compact
-                    ? 'text-xs leading-tight'
-                    : 'text-[15px] leading-tight'
-                }`}
-              >
+              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight truncate">
                 {strip ? label : headingText}
               </h3>
             )}
@@ -301,22 +293,14 @@ export function RoomCameraCard({
         <CameraFeedArt scene={scene} enabled={enabled} />
 
         {/* Live / Off Status Overlay */}
-        <div className={`absolute ${strip ? 'top-1.5 left-1.5' : 'top-2 left-2'} flex items-center gap-1`}>
+        <div className={`absolute ${strip ? 'top-1 left-1' : 'top-2 left-2'} flex items-center gap-1`}>
           {enabled ? (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full bg-charcoal/80 backdrop-blur-xs font-mono font-semibold text-white ${
-                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
-              }`}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-red-alert" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-charcoal font-mono font-semibold text-white px-2 py-1 text-xs">
+              <span className="h-2 w-2 rounded-full bg-red-alert" />
               Live
             </span>
           ) : (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full bg-charcoal/90 border border-[#454B47] font-mono font-semibold text-[#DDD7CD] ${
-                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
-              }`}
-            >
+            <span className="inline-flex items-center gap-1 rounded-full bg-charcoal border border-[#454B47] font-mono font-semibold text-stone-border px-2 py-1 text-xs">
               OFF
             </span>
           )}
@@ -324,21 +308,17 @@ export function RoomCameraCard({
 
         {enabled && (
           <div
-            className={`absolute flex items-center gap-1.5 ${
-              strip ? 'bottom-1.5 inset-x-1.5 justify-end' : 'bottom-2 inset-x-2 justify-between'
+            className={`absolute flex items-center gap-1 ${
+              strip ? 'bottom-1 inset-x-1 justify-end' : 'bottom-2 inset-x-2 justify-between'
             }`}
           >
             {!strip && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-charcoal/75 backdrop-blur-xs px-2 py-0.5 font-mono text-xs text-white/95">
-                <HardDrive className="h-2.5 w-2.5" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-charcoal px-2 py-1 font-mono text-xs text-white">
+                <HardDrive className="h-3 w-3" />
                 {storageMode === 'nvr' ? 'NVR' : 'RAM'}
               </span>
             )}
-            <span
-              className={`rounded-full bg-pine/90 font-mono font-semibold text-white ${
-                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
-              }`}
-            >
+            <span className="rounded-full bg-pine font-mono font-semibold text-white px-2 py-1 text-xs">
               {motionLabel}
             </span>
           </div>

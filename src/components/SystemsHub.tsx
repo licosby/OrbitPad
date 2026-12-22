@@ -111,17 +111,17 @@ export function SystemsHub({
       className="rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
     >
       {/* Header + Segmented System Tabs */}
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between mb-3.5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
               Whole-Home Systems
             </h2>
-            <span className="rounded-full bg-sage/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-pine border border-sage/35">
+            <span className="rounded-full bg-sage/20 px-3 py-1 font-mono text-xs font-semibold text-pine border border-sage/35">
               100% Local LAN
             </span>
           </div>
-          <p className="text-xs text-taupe mt-0.5">
+          <p className="text-xs text-taupe mt-1">
             Outlets ({totalWatts}W live), smart appliances, heated pool, Philips Hue / Govee bridges & pipe diagnostics
           </p>
         </div>
@@ -129,7 +129,7 @@ export function SystemsHub({
         <div
           role="tablist"
           aria-label="Whole-home system category"
-          className="flex flex-wrap items-center gap-2 rounded-2xl bg-stone-soft p-1.5 border border-stone-border"
+          className="flex flex-wrap items-center gap-2 rounded-2xl bg-stone-soft p-2 border border-stone-border"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -143,10 +143,10 @@ export function SystemsHub({
                 type="button"
                 aria-selected={active}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
-                    ? 'bg-charcoal text-white shadow-xs'
-                    : 'text-taupe hover:text-charcoal-ink hover:bg-ivory/70'
+                    ? 'bg-cobalt text-white'
+                    : 'bg-stone-soft text-taupe hover:text-charcoal-ink hover:bg-stone-border'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -175,7 +175,7 @@ export function SystemsHub({
       {/* Tab Content */}
       {activeTab === 'outlets' && (
         <div role="tabpanel" aria-label="Power Outlets">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span className="font-mono text-xs font-medium text-taupe tabular-nums">
               Active load: {totalWatts}W across {visibleOutlets.filter((o) => o.on).length}/{visibleOutlets.length} outlets
               {selectedRoom !== 'All Home' && filteredOutlets.length > 0
@@ -185,7 +185,7 @@ export function SystemsHub({
             <button
               type="button"
               onClick={onCutNonEssentialOutlets}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft hover:bg-[#DFD9CE] border border-stone-border px-3.5 py-2 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft hover:bg-stone-border border border-stone-border px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
             >
               Cut Non-Essential
             </button>
@@ -195,7 +195,7 @@ export function SystemsHub({
             {visibleOutlets.map((outlet) => (
               <div
                 key={outlet.id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/75 border border-stone-border px-3.5 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-4 py-3"
               >
                 <div className="min-w-0">
                   <div className="text-[12.5px] font-bold text-charcoal-ink truncate">
@@ -225,7 +225,7 @@ export function SystemsHub({
             {visibleAppliances.map((app) => (
               <div
                 key={app.id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/75 border border-stone-border px-3.5 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-4 py-3"
               >
                 <div className="min-w-0">
                   <div className="text-[12.5px] font-bold text-charcoal-ink truncate">
@@ -255,7 +255,7 @@ export function SystemsHub({
           className="grid grid-cols-1 gap-3 lg:grid-cols-3"
         >
           {/* Water Temp Card */}
-          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="flex flex-col justify-between rounded-xl bg-stone-soft border border-stone-border p-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-[13px] font-bold text-charcoal-ink">
@@ -284,7 +284,7 @@ export function SystemsHub({
                 type="button"
                 onClick={() => onStepPoolTemp(pool.targetTempF - 1)}
                 aria-label="Decrease pool target temperature"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-ivory border border-stone-border text-charcoal-ink hover:bg-white cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -295,7 +295,7 @@ export function SystemsHub({
                 type="button"
                 onClick={() => onStepPoolTemp(pool.targetTempF + 1)}
                 aria-label="Increase pool target temperature"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-ivory border border-stone-border text-charcoal-ink hover:bg-white cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -304,16 +304,16 @@ export function SystemsHub({
             {pool.warningMessage && (
               <div
                 role="alert"
-                className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-amber-warn/20 border border-amber-warn/45 px-2.5 py-1 text-xs font-semibold text-[#7A4F04]"
+                className="mt-3 flex items-center gap-2 rounded-lg bg-amber-warn/20 border border-amber-warn/45 px-3 py-1 text-xs font-semibold text-amber-ink"
               >
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-warn" />
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-ink" />
                 <span>{pool.warningMessage}</span>
               </div>
             )}
           </div>
 
           {/* Pump, Jets & Cover */}
-          <div className="grid grid-cols-1 gap-2 rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="grid grid-cols-1 gap-2 rounded-xl bg-stone-soft/75 border border-stone-border p-4">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
@@ -385,7 +385,7 @@ export function SystemsHub({
           </div>
 
           {/* Water Chemistry & Underwater LED */}
-          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
@@ -425,7 +425,7 @@ export function SystemsHub({
                     aria-label={`Pool light ${sw.preset}`}
                     title={sw.preset}
                     className={`h-7 w-7 rounded-full border-2 transition-transform cursor-pointer hover:scale-105 ${
-                      selected ? 'border-charcoal scale-110' : 'border-white shadow-xs'
+                      selected ? 'border-charcoal scale-110' : 'border-white'
                     }`}
                     style={{ backgroundColor: sw.hex }}
                   />
@@ -443,10 +443,10 @@ export function SystemsHub({
           className="grid grid-cols-1 gap-3 lg:grid-cols-3"
         >
           {/* Philips Hue Local Bridge */}
-          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="flex flex-col justify-between rounded-xl bg-stone-soft border border-stone-border p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-charcoal-ink">
+                <div className="flex items-center gap-2 text-[13.5px] font-bold text-charcoal-ink">
                   <Sparkles className="h-4 w-4 text-cobalt" />
                   <span>Philips Hue</span>
                 </div>
@@ -467,11 +467,11 @@ export function SystemsHub({
           </div>
 
           {/* Govee Local LAN API */}
-          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="flex flex-col justify-between rounded-xl bg-stone-soft border border-stone-border p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-charcoal-ink">
-                  <Lightbulb className="h-4 w-4 text-amber-warn" />
+                <div className="flex items-center gap-2 text-[13.5px] font-bold text-charcoal-ink">
+                  <Lightbulb className="h-4 w-4 text-amber-ink" />
                   <span>Govee LAN Strips</span>
                 </div>
                 <div className="mt-1 font-mono text-xs text-pine">
@@ -491,7 +491,7 @@ export function SystemsHub({
           </div>
 
           {/* Shared Color & Scene Sync */}
-          <div className="flex flex-col justify-between rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+          <div className="flex flex-col justify-between rounded-xl bg-stone-soft border border-stone-border p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12.5px] font-bold text-charcoal-ink">
                 Scene Color Sync: {bridges.colorPreset}
@@ -505,7 +505,7 @@ export function SystemsHub({
               />
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               {HUE_GOVEE_PRESETS.map((sw) => {
                 const active = bridges.colorPreset === sw.preset;
                 return (
@@ -513,14 +513,14 @@ export function SystemsHub({
                     key={sw.preset}
                     type="button"
                     onClick={() => onSelectBridgePreset(sw.preset, sw.hex)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer border ${
+                    className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer border ${
                       active
-                        ? 'bg-charcoal text-white border-charcoal'
-                        : 'bg-ivory text-charcoal-ink border-stone-border hover:bg-white'
+                        ? 'bg-cobalt text-white border-cobalt'
+                        : 'bg-stone-soft text-charcoal-ink border-stone-border hover:bg-stone-border'
                     }`}
                   >
                     <span
-                      className="h-2.5 w-2.5 rounded-full border border-black/10"
+                      className="h-2 w-2 rounded-full border border-black/10"
                       style={{ backgroundColor: sw.hex }}
                       aria-hidden="true"
                     />
@@ -535,20 +535,20 @@ export function SystemsHub({
 
       {activeTab === 'water' && (
         <div role="tabpanel" aria-label="Water Pressure and Pipe Clog Diagnostics">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
-              <span className="rounded-full bg-cobalt/12 border border-cobalt/30 px-2.5 py-0.5 font-semibold text-cobalt">
+              <span className="rounded-full bg-cobalt/12 border border-cobalt/30 px-3 py-1 font-semibold text-cobalt">
                 {water.pressurePsi} PSI Main Line
               </span>
-              <span className="rounded-full bg-stone-soft border border-stone-border px-2.5 py-0.5 text-charcoal-ink">
+              <span className="rounded-full bg-stone-soft border border-stone-border px-3 py-1 text-charcoal-ink">
                 {water.flowGpm.toFixed(1)} GPM flow
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
                   pipeHealth.worstRisk === 'Risk'
                     ? 'bg-red-alert/15 text-red-alert border border-red-alert/35'
                     : pipeHealth.worstRisk === 'Watch'
-                    ? 'bg-amber-warn/20 text-[#7A4F04] border border-amber-warn/40'
+                    ? 'bg-amber-warn/20 text-amber-ink border border-amber-warn/40'
                     : 'bg-sage/20 text-pine border border-sage/35'
                 }`}
               >
@@ -564,7 +564,7 @@ export function SystemsHub({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-ink">
+              <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-ink">
                 <ShieldCheck className="h-3.5 w-3.5 text-pine" />
                 <span>Auto-Shutoff</span>
                 <ToggleSwitch
@@ -575,7 +575,7 @@ export function SystemsHub({
                   activeColor="pine"
                 />
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-ink pl-2 border-l border-stone-border">
+              <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-ink pl-2 border-l border-stone-border">
                 <span>Main Valve</span>
                 <ToggleSwitch
                   size="sm"
@@ -595,7 +595,7 @@ export function SystemsHub({
                 className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   pipeHealth.riskCount > 0
                     ? 'bg-pine text-white hover:brightness-105'
-                    : 'bg-amber-warn/20 border border-amber-warn/50 text-[#7A4F04] hover:bg-amber-warn/30'
+                    : 'bg-amber-warn text-charcoal-ink hover:brightness-95'
                 }`}
               >
                 {pipeHealth.riskCount > 0 ? 'Clear Clog Alert' : 'Test Clog Risk'}
@@ -615,26 +615,26 @@ export function SystemsHub({
                 branch.risk === 'Risk'
                   ? 'bg-red-alert/15 text-red-alert'
                   : branch.risk === 'Watch'
-                  ? 'bg-amber-warn/20 text-[#7A4F04]'
+                  ? 'bg-amber-warn/20 text-amber-ink'
                   : 'bg-sage/20 text-pine';
 
               return (
                 <div
                   key={branch.id}
-                  className="rounded-xl bg-stone-soft/75 border border-stone-border p-3"
+                  className="rounded-xl bg-stone-soft border border-stone-border p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[12.5px] font-bold text-charcoal-ink truncate">
                       {branch.label}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-xs font-bold shrink-0 ${badgeColor}`}
+                      className={`rounded-full px-2 py-1 font-mono text-xs font-bold shrink-0 ${badgeColor}`}
                     >
                       {branch.risk}
                     </span>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-border">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-border">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                         style={{ width: `${branch.flowPct}%` }}
@@ -644,7 +644,7 @@ export function SystemsHub({
                       {branch.flowPct}%
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-taupe leading-snug">
+                  <p className="mt-2 text-xs text-taupe leading-snug">
                     {branch.note}
                   </p>
                 </div>

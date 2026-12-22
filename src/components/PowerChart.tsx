@@ -56,7 +56,7 @@ export function PowerChart({
   return (
     <section
       aria-label="Power Consumption"
-      className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 h-full"
+      className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
@@ -78,10 +78,10 @@ export function PowerChart({
             type="button"
             onClick={() => onChangeRange('week')}
             aria-pressed={range === 'week'}
-            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               range === 'week'
-                ? 'bg-ivory text-charcoal-ink shadow-xs'
-                : 'text-taupe hover:text-charcoal-ink'
+                ? 'bg-cobalt text-white'
+                : 'text-charcoal-ink hover:bg-stone-border'
             }`}
           >
             This Week
@@ -90,10 +90,10 @@ export function PowerChart({
             type="button"
             onClick={() => onChangeRange('year')}
             aria-pressed={range === 'year'}
-            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               range === 'year'
-                ? 'bg-ivory text-charcoal-ink shadow-xs'
-                : 'text-taupe hover:text-charcoal-ink'
+                ? 'bg-cobalt text-white'
+                : 'text-charcoal-ink hover:bg-stone-border'
             }`}
           >
             Jan–Dec
@@ -105,13 +105,13 @@ export function PowerChart({
       {ispOutage && (
         <div
           role="status"
-          className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-charcoal px-3.5 py-2 text-white"
+          className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-charcoal px-4 py-2 text-white"
         >
           <div className="flex items-center gap-2 text-[12px] font-bold font-mono tracking-wide">
             <WifiOff className="h-4 w-4 text-amber-warn shrink-0" />
             <span>OFFLINE • 100% LOCAL UPTIME</span>
           </div>
-          <span className="text-xs text-[#CFC9BE] hidden sm:inline">
+          <span className="text-xs text-stone-border hidden sm:inline">
             Controls, intercom & AI active
           </span>
         </div>
@@ -206,7 +206,7 @@ export function PowerChart({
 
           {hovered && (
             <div
-              className="pointer-events-none absolute top-0 rounded-lg bg-charcoal px-2.5 py-1 font-mono text-xs font-semibold text-white shadow-md tabular-nums"
+              className="pointer-events-none absolute top-0 rounded-lg bg-charcoal px-3 py-1 font-mono text-xs font-semibold text-white shadow-[var(--shadow-card)] tabular-nums"
               style={{
                 left: `min(calc(${(hovered.x / width) * 100}% - 28px), calc(100% - 88px))`,
               }}
@@ -218,11 +218,11 @@ export function PowerChart({
 
         {/* Right KPI */}
         <div className="flex sm:w-[148px] shrink-0 flex-row sm:flex-col items-center sm:items-end justify-end sm:justify-center gap-3">
-          <div className="rounded-xl bg-[#E3EAE0] border border-sage/35 px-4 py-2.5 text-center w-full sm:w-auto min-w-[126px]">
+          <div className="rounded-xl bg-[#E3EAE0] border border-sage/35 px-4 py-3 text-center w-full sm:w-auto min-w-[126px]">
             <div className="text-[22px] font-bold tracking-tight text-pine font-mono tabular-nums leading-tight">
               +{savedPct}%
             </div>
-            <div className="text-[12px] font-semibold text-pine/90">Saved</div>
+            <div className="text-[12px] font-semibold text-pine">Saved</div>
           </div>
         </div>
       </div>

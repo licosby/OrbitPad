@@ -61,14 +61,14 @@ export function TrustFooter() {
 
   return (
     <>
-      <footer className="w-full rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-3.5 sm:px-5">
+      <footer className="w-full rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-taupe">
             <span className="font-semibold text-charcoal-ink whitespace-nowrap">
               © 2026 OrbitPad / Hestia OS
             </span>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1.5 text-pine font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-2 text-pine font-medium whitespace-nowrap">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Local-only · 0 KB cloud</span>
             </span>
@@ -81,28 +81,26 @@ export function TrustFooter() {
             <button
               type="button"
               onClick={() => setTopic('about')}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
             >
               About
             </button>
-            <button
-              type="button"
-              onClick={() => setTopic('privacy')}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
+            <a
+              href="/privacy.html"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
             >
               Privacy Policy
-            </button>
-            <button
-              type="button"
-              onClick={() => setTopic('terms')}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
+            </a>
+            <a
+              href="/terms.html"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
             >
               Terms
-            </button>
+            </a>
             <button
               type="button"
               onClick={() => setTopic('contact')}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
             >
               Contact
             </button>
@@ -110,7 +108,7 @@ export function TrustFooter() {
               href="https://github.com/licosby"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-[13px] font-medium text-charcoal-ink underline-offset-4 hover:underline hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt whitespace-nowrap"
             >
               <span>GitHub</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -128,10 +126,10 @@ export function TrustFooter() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="trust-modal-title"
-            className="w-full max-w-lg rounded-2xl bg-ivory text-charcoal-ink border border-stone-border shadow-[0_24px_60px_-12px_rgba(31,36,33,0.45)] overflow-hidden"
+            className="w-full max-w-lg rounded-2xl bg-ivory text-charcoal-ink border border-stone-border shadow-[var(--shadow-modal)] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-stone-border bg-stone-soft/55 px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-stone-border bg-stone-soft px-4 py-4">
               <div>
                 <h2
                   id="trust-modal-title"
@@ -147,15 +145,15 @@ export function TrustFooter() {
                 type="button"
                 onClick={() => setTopic(null)}
                 aria-label="Close dialog"
-                className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-ivory border border-stone-border text-charcoal-ink hover:bg-stone-soft cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="space-y-3 px-5 py-4 text-[14px] leading-relaxed text-charcoal-ink">
+            <div className="space-y-3 px-4 py-4 text-[14px] leading-relaxed text-charcoal-ink">
               {activeContent.highlight && (
-                <div className="rounded-xl bg-[#E3EAE0] border border-pine/25 px-3.5 py-2.5 text-[13px] font-semibold text-pine">
+                <div className="rounded-xl bg-[#E3EAE0] border border-pine/25 px-4 py-2 text-[13px] font-semibold text-pine">
                   {activeContent.highlight}
                 </div>
               )}
@@ -179,7 +177,7 @@ export function TrustFooter() {
                     href="https://github.com/licosby"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-stone-soft border border-stone-border px-4 py-2 text-[13px] font-semibold text-charcoal-ink hover:bg-[#DFD9CE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-stone-soft border border-stone-border px-4 py-2 text-[13px] font-semibold text-charcoal-ink hover:bg-stone-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                   >
                     <span>GitHub</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -188,11 +186,11 @@ export function TrustFooter() {
               )}
             </div>
 
-            <div className="flex justify-end border-t border-stone-border bg-stone-soft/45 px-5 py-3">
+            <div className="flex justify-end border-t border-stone-border bg-stone-soft px-4 py-3">
               <button
                 type="button"
                 onClick={() => setTopic(null)}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-charcoal px-5 py-2 text-[13px] font-bold text-white hover:bg-[#343936] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-cobalt px-5 py-2 text-[13px] font-bold text-white hover:bg-cobalt-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
               >
                 Close
               </button>

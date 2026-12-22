@@ -123,7 +123,7 @@ export function PerimeterMonitor({
   return (
     <section
       aria-label="Local Perimeter Monitor"
-      className={`flex flex-col rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 h-full transition-all duration-200 ${
+      className={`flex flex-col rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 h-full transition-all duration-200 ${
         highlighted
           ? 'border-cobalt ring-2 ring-cobalt/20'
           : 'border-stone-border'
@@ -153,10 +153,10 @@ export function PerimeterMonitor({
             type="button"
             onClick={() => onChangeView('porch')}
             aria-pressed={view === 'porch'}
-            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               view === 'porch'
-                ? 'bg-ivory text-charcoal-ink shadow-xs'
-                : 'text-taupe hover:text-charcoal-ink'
+                ? 'bg-cobalt text-white'
+                : 'text-charcoal-ink hover:bg-stone-border'
             }`}
           >
             Porch Feed
@@ -165,10 +165,10 @@ export function PerimeterMonitor({
             type="button"
             onClick={() => onChangeView('network')}
             aria-pressed={view === 'network'}
-            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               view === 'network'
-                ? 'bg-ivory text-charcoal-ink shadow-xs'
-                : 'text-taupe hover:text-charcoal-ink'
+                ? 'bg-cobalt text-white'
+                : 'text-charcoal-ink hover:bg-stone-border'
             }`}
           >
             Air-Gap Map
@@ -189,14 +189,14 @@ export function PerimeterMonitor({
                 clockText={clockText}
               />
             ) : (
-              <div className="flex h-full min-h-[146px] flex-col items-center justify-center bg-[#232624] px-4 text-center text-[#DDD7CD]">
+              <div className="flex h-full min-h-[146px] flex-col items-center justify-center bg-charcoal px-4 text-center text-stone-border">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#313633] border border-[#454B47]">
-                  <CameraOff className="h-5 w-5 text-[#A9A296]" />
+                  <CameraOff className="h-5 w-5 text-stone-border" />
                 </div>
                 <div className="text-[13px] font-bold text-white">
                   Porch Camera Off
                 </div>
-                <div className="mt-0.5 font-mono text-xs text-[#A9A296]">
+                <div className="mt-1 font-mono text-xs text-stone-border">
                   Privacy shutter closed · 0 KB stream
                 </div>
               </div>
@@ -206,7 +206,7 @@ export function PerimeterMonitor({
           )}
 
           {/* Top-left Live / Off Badge */}
-          <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-charcoal/80 backdrop-blur-xs px-2.5 py-1 text-xs font-semibold text-white border border-white/15">
+          <div className="absolute top-2 left-2 flex items-center gap-2 rounded-full bg-charcoal px-3 py-1 text-xs font-semibold text-white border border-white/15">
             {view === 'porch' && !cameraEnabled ? (
               <span>OFF · Privacy</span>
             ) : (
@@ -216,7 +216,7 @@ export function PerimeterMonitor({
                   aria-hidden="true"
                 />
                 <span>Live</span>
-                <span className="font-mono text-xs text-white/80 tabular-nums">
+                <span className="font-mono text-xs text-stone-border tabular-nums">
                   · {clockText}
                 </span>
               </>
@@ -224,8 +224,8 @@ export function PerimeterMonitor({
           </div>
 
           {/* Bottom RAM-only / zero egress overlay */}
-          <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 text-xs font-mono text-white/95">
-            <span className="rounded-md bg-charcoal/75 px-2 py-0.5 backdrop-blur-xs">
+          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 text-xs font-mono text-white">
+            <span className="rounded-md bg-charcoal px-2 py-1">
               {view === 'porch'
                 ? !cameraEnabled
                   ? 'Camera Off • Sensor Chime Ready'
@@ -235,12 +235,12 @@ export function PerimeterMonitor({
                 : 'LAN Isolated • 0.00 KB Egress'}
             </span>
             <span
-              className={`rounded-md px-2 py-0.5 font-semibold backdrop-blur-xs ${
+              className={`rounded-md px-2 py-1 font-semibold ${
                 sirenActive
                   ? 'bg-red-alert text-white'
                   : armed
-                  ? 'bg-pine/90 text-white'
-                  : 'bg-charcoal/75 text-[#E5DFD6]'
+                  ? 'bg-pine text-white'
+                  : 'bg-charcoal text-stone-border'
               }`}
             >
               {sirenActive ? 'SIREN ACTIVE' : armed ? 'Armed · Clear' : 'Disarmed'}
@@ -249,7 +249,7 @@ export function PerimeterMonitor({
         </div>
 
         {/* Right Controls Bay */}
-        <div className="flex sm:w-[176px] shrink-0 flex-col justify-between gap-3 rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
+        <div className="flex sm:w-[176px] shrink-0 flex-col justify-between gap-3 rounded-xl bg-stone-soft border border-stone-border p-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12.5px] font-bold text-charcoal-ink leading-tight">
@@ -275,7 +275,7 @@ export function PerimeterMonitor({
                 activeColor="cobalt"
               />
             </div>
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-taupe">
+            <p className="mt-2 flex items-center gap-1 text-xs font-medium text-taupe">
               {armed ? (
                 <>
                   <ShieldCheck className="h-3.5 w-3.5 text-pine shrink-0" />
@@ -290,20 +290,20 @@ export function PerimeterMonitor({
             </p>
 
             {/* Closed Home Server NVR vs RAM-Only Selector */}
-            <div className="mt-2.5 flex flex-col gap-1.5 border-t border-stone-border/70 pt-2">
+            <div className="mt-3 flex flex-col gap-2 border-t border-stone-border/70 pt-2">
               <div className="flex items-center gap-1 text-xs font-mono font-semibold text-taupe uppercase tracking-wide">
                 <HardDrive className="h-3 w-3 shrink-0" />
                 <span>Clip Storage</span>
               </div>
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-ivory border border-stone-border p-0.5">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-ivory border border-stone-border p-1">
                 <button
                   type="button"
                   onClick={() => onChangeStorageMode('nvr')}
                   aria-pressed={storageMode === 'nvr'}
                   className={`rounded-md py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     storageMode === 'nvr'
-                      ? 'bg-pine text-white'
-                      : 'text-taupe hover:text-charcoal-ink'
+                      ? 'bg-cobalt text-white'
+                      : 'text-charcoal-ink hover:bg-stone-soft'
                   }`}
                 >
                   Home NVR
@@ -314,8 +314,8 @@ export function PerimeterMonitor({
                   aria-pressed={storageMode === 'ram'}
                   className={`rounded-md py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     storageMode === 'ram'
-                      ? 'bg-charcoal text-white'
-                      : 'text-taupe hover:text-charcoal-ink'
+                      ? 'bg-cobalt text-white'
+                      : 'text-charcoal-ink hover:bg-stone-soft'
                   }`}
                 >
                   RAM-Only
@@ -324,7 +324,7 @@ export function PerimeterMonitor({
               <button
                 type="button"
                 onClick={onTestDoorbellChime}
-                className="flex items-center justify-center gap-1 rounded-lg bg-ivory hover:bg-white border border-stone-border py-1 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1 rounded-lg bg-stone-soft hover:bg-stone-border border border-stone-border py-1 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer"
               >
                 <Volume2 className="h-3 w-3 text-cobalt" />
                 <span>Test Chime</span>
@@ -336,7 +336,7 @@ export function PerimeterMonitor({
             <button
               type="button"
               onClick={onStopSiren}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-3 py-3 text-[13px] font-bold text-white shadow-sm hover:bg-charcoal-ink transition-colors cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-3 py-3 text-[13px] font-bold text-white hover:bg-cobalt transition-colors cursor-pointer"
             >
               <Square className="h-4 w-4 fill-red-alert text-red-alert" />
               <span>Stop Siren</span>
@@ -358,7 +358,7 @@ export function PerimeterMonitor({
                 if (e.key === ' ' || e.key === 'Enter') cancelHold();
               }}
               aria-label="Hold for 2 seconds to trigger local siren"
-              className="relative overflow-hidden flex w-full items-center justify-center gap-2 rounded-xl bg-red-alert px-3 py-3 text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(214,69,58,0.35)] hover:brightness-105 active:scale-[0.98] transition-all select-none cursor-pointer touch-none"
+              className="relative overflow-hidden flex w-full items-center justify-center gap-2 rounded-xl bg-red-alert px-3 py-3 text-[13px] font-bold text-white shadow-[var(--shadow-card)] hover:brightness-105 active:scale-[0.98] transition-all select-none cursor-pointer touch-none"
             >
               {/* Hold progress fill */}
               <span

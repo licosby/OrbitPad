@@ -32,17 +32,17 @@ export function SystemCameraWall({
   return (
     <section
       aria-label="System Security Cameras"
-      className="rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-3.5 py-2.5"
+      className="rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <h2 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight whitespace-nowrap">
             All Security Cameras
           </h2>
-          <span className="rounded-full bg-sage/20 border border-sage/35 px-2.5 py-0.5 font-mono text-xs font-bold text-pine tabular-nums whitespace-nowrap">
+          <span className="rounded-full bg-sage/20 border border-sage/35 px-3 py-1 font-mono text-xs font-bold text-pine tabular-nums whitespace-nowrap">
             {active}/{total} Active
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-2.5 py-0.5 font-mono text-xs font-semibold text-charcoal-ink whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-3 py-1 font-mono text-xs font-semibold text-charcoal-ink whitespace-nowrap">
             <CameraOff className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
             No Bath Cams
           </span>
@@ -59,14 +59,14 @@ export function SystemCameraWall({
           <button
             type="button"
             onClick={() => onSetAllCameras(true)}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft hover:bg-[#DFD9CE] border border-stone-border px-3.5 py-2 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft hover:bg-stone-border border border-stone-border px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
           >
             All On
           </button>
           <button
             type="button"
             onClick={() => onSetAllCameras(false)}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-charcoal hover:bg-[#343936] px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-cobalt hover:bg-cobalt-dark px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap"
           >
             All Off
           </button>

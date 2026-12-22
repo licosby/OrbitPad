@@ -280,27 +280,27 @@ export function DeviceGrid({
   const lightingCard = (
     <article
       aria-label="Lighting and Scenes"
-      className="flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 sm:flex-row sm:items-center"
+      className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 transition-all duration-200 sm:flex-row sm:items-center"
     >
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
               activeLighting.enabled
-                ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                ? 'bg-[#FFF3D1] border-[#E7C97B] text-amber-ink'
                 : 'bg-stone-soft border-stone-border text-taupe'
             }`}
           >
-            <Lightbulb className="h-4.5 w-4.5" />
+            <Lightbulb className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight whitespace-nowrap">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight whitespace-nowrap">
                 {selectedRoom === 'All Home' ? 'Lighting' : `${selectedRoom} Lighting`}
               </h3>
               {(state.lightingBridges.hueEnabled || state.lightingBridges.goveeEnabled) && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-1.5 py-0.5 font-mono text-xs font-semibold text-charcoal-ink whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-2 py-1 font-mono text-xs font-semibold text-charcoal-ink whitespace-nowrap"
                   title="Synced via local Philips Hue Bridge & Govee LAN UDP"
                 >
                   <span
@@ -353,7 +353,7 @@ export function DeviceGrid({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
         {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
           const active = activeLighting.enabled && activeLighting.scene === scene;
           return (
@@ -362,10 +362,10 @@ export function DeviceGrid({
               type="button"
               onClick={() => onSelectLightingScene(scene)}
               aria-pressed={active}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 active
                   ? 'bg-cobalt text-white'
-                  : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                  : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
               }`}
             >
               {sceneLabel(scene)}
@@ -388,13 +388,13 @@ export function DeviceGrid({
   );
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       {/* All Home / Livingroom / Bedrooms / Library / Kitchen: full-width Lighting line ABOVE primary device row */}
       {isTopLightingRowView && showLighting && lightingCard}
 
       {/* Kitchen: Small Appliances (replacing Fridge slot) + Room Intercom */}
       {isKitchenView ? (
-        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-stretch">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-stretch">
           <SmallAppliancesCard
             items={state.roomExtras.kitchen.smallAppliances}
             onToggleItem={onToggleSmallAppliance}
@@ -413,7 +413,7 @@ export function DeviceGrid({
         </div>
       ) : showPrimaryRow && (
       <div
-        className={`grid grid-cols-1 gap-2.5 ${
+        className={`grid grid-cols-1 gap-3 ${
           isAll || isLivingroomView || isBedroomView || isLibraryView
             ? singleLineRoomCols
             : `md:grid-cols-2 ${primaryGridCols}`
@@ -423,23 +423,23 @@ export function DeviceGrid({
         {show('shutters') && (
         <article
           aria-label="Window Shutters"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border p-3.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border p-4 transition-all duration-200 shadow-[var(--shadow-card)] ${
             isDraggingShutter
-              ? 'border-cobalt/70 ring-2 ring-cobalt/20 shadow-[0_8px_26px_-8px_rgba(43,89,195,0.28)]'
+              ? 'border-cobalt/70 ring-2 ring-cobalt/20'
               : match('shutters').highlighted
-              ? 'border-cobalt ring-2 ring-cobalt/20 shadow-[var(--shadow-card)]'
-              : 'border-stone-border shadow-[var(--shadow-card)]'
+              ? 'border-cobalt ring-2 ring-cobalt/20'
+              : 'border-stone-border'
           } ${match('shutters').dimmed ? 'opacity-55' : 'opacity-100'}`}
         >
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-[15px] font-bold tracking-tight text-charcoal-ink leading-tight">
+              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                 Window Shutters
               </h3>
               {state.shutters.manualLockActive && (
                 <span
                   title="Manual adjustment locked out auto-glare for today"
-                  className="rounded-full bg-stone-soft px-2 py-0.5 font-mono text-xs font-medium text-taupe border border-stone-border whitespace-nowrap"
+                  className="rounded-full bg-stone-soft px-2 py-1 font-mono text-xs font-medium text-taupe border border-stone-border whitespace-nowrap"
                 >
                   Manual Lock
                 </span>
@@ -447,7 +447,7 @@ export function DeviceGrid({
             </div>
 
             {/* Compact Louvered Shutter Preview + Readout */}
-            <div className="mt-2.5 flex items-center gap-2.5">
+            <div className="mt-3 flex items-center gap-3">
               <ShutterPreview
                 position={state.shutters.position}
                 enabled={state.shutters.enabled}
@@ -473,7 +473,7 @@ export function DeviceGrid({
             </div>
 
             {/* Slider with live haptic detent ticks, ripple ring & floating tooltip */}
-            <div className="relative mt-4 mb-0.5">
+            <div className="relative mt-4 mb-1">
               <label htmlFor="shutter-slider" className="sr-only">
                 Window shutter openness percentage
               </label>
@@ -481,7 +481,7 @@ export function DeviceGrid({
               {/* Floating live value badge while dragging */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute -top-6.5 z-20 -translate-x-1/2 rounded-full bg-charcoal px-2 py-0.5 font-mono text-xs font-semibold text-white shadow-md whitespace-nowrap transition-all duration-150 ${
+                className={`pointer-events-none absolute -top-6 z-20 -translate-x-1/2 rounded-full bg-charcoal px-2 py-1 font-mono text-xs font-semibold text-white shadow-[var(--shadow-card)] whitespace-nowrap transition-all duration-150 ${
                   isDraggingShutter
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-90 translate-y-1'
@@ -553,17 +553,17 @@ export function DeviceGrid({
                   return (
                     <span
                       key={mark.pct}
-                      className={`absolute top-0 flex flex-col gap-0.5 ${mark.align}`}
+                      className={`absolute top-0 flex flex-col gap-1 ${mark.align}`}
                       style={exactLeft}
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full transition-all duration-150 ${
                           snapped ? 'bg-cobalt scale-125' : 'bg-stone-border'
-                        } ${mark.pct === 0 ? 'ml-1.5' : mark.pct === 100 ? 'mr-1.5' : ''}`}
+                        } ${mark.pct === 0 ? 'ml-2' : mark.pct === 100 ? 'mr-2' : ''}`}
                       />
                       <span
                         className={`font-mono text-xs leading-none transition-colors ${
-                          snapped ? 'text-cobalt font-semibold' : 'text-taupe/80'
+                          snapped ? 'text-cobalt font-semibold' : 'text-taupe'
                         }`}
                       >
                         {mark.label}
@@ -576,7 +576,7 @@ export function DeviceGrid({
           </div>
 
           {/* Preset Pills + Enable Toggle */}
-          <div className="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-stone-border/60">
+          <div className="mt-2 flex items-center justify-between gap-2 pt-2 border-t border-stone-border/60">
             <div className="flex items-center gap-1">
               {[
                 { label: 'Open', value: 100 },
@@ -592,10 +592,10 @@ export function DeviceGrid({
                       triggerShutterHaptic('major');
                       onSetShutters(preset.value, `${preset.label} preset`, true);
                     }}
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-charcoal text-white'
-                        : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                        ? 'bg-cobalt text-white'
+                        : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
                     }`}
                   >
                     {preset.label}
@@ -603,7 +603,7 @@ export function DeviceGrid({
                 );
               })}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <ToggleSwitch
                 size="sm"
                 checked={state.shutters.enabled}
@@ -620,7 +620,7 @@ export function DeviceGrid({
         {show('climate') && (
         <article
           aria-label="Climate HVAC"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
             match('climate').highlighted
               ? 'border-cobalt ring-2 ring-cobalt/20'
               : 'border-stone-border'
@@ -628,7 +628,7 @@ export function DeviceGrid({
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink">
+              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                 Climate / HVAC
               </h3>
               <span className="font-mono text-xs text-taupe tabular-nums">
@@ -638,12 +638,12 @@ export function DeviceGrid({
 
             {/* Stepper + Temperature Readout */}
             <div className="mt-4 flex items-center justify-between gap-2">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => onStepClimate(state.climate.targetTemp - 1)}
                   aria-label="Decrease target temperature by 1 degree"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] active:scale-95 transition-all cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border active:scale-95 transition-all cursor-pointer"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -651,7 +651,7 @@ export function DeviceGrid({
                   type="button"
                   onClick={() => onStepClimate(state.climate.targetTemp - 5)}
                   aria-label="Decrease target temperature by 5 degrees"
-                  className="flex h-7 w-9 items-center justify-center rounded-lg bg-stone-soft/70 border border-stone-border font-mono text-xs font-semibold text-taupe hover:text-charcoal-ink cursor-pointer"
+                  className="flex h-7 w-9 items-center justify-center rounded-lg bg-stone-soft border border-stone-border font-mono text-xs font-semibold text-charcoal-ink hover:bg-stone-border cursor-pointer"
                 >
                   -5°
                 </button>
@@ -666,12 +666,12 @@ export function DeviceGrid({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => onStepClimate(state.climate.targetTemp + 1)}
                   aria-label="Increase target temperature by 1 degree"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] active:scale-95 transition-all cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border active:scale-95 transition-all cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -679,7 +679,7 @@ export function DeviceGrid({
                   type="button"
                   onClick={() => onStepClimate(state.climate.targetTemp + 5)}
                   aria-label="Increase target temperature by 5 degrees"
-                  className="flex h-7 w-9 items-center justify-center rounded-lg bg-stone-soft/70 border border-stone-border font-mono text-xs font-semibold text-taupe hover:text-charcoal-ink cursor-pointer"
+                  className="flex h-7 w-9 items-center justify-center rounded-lg bg-stone-soft border border-stone-border font-mono text-xs font-semibold text-charcoal-ink hover:bg-stone-border cursor-pointer"
                 >
                   +5°
                 </button>
@@ -690,7 +690,7 @@ export function DeviceGrid({
             {state.climate.warningMessage && (
               <div
                 role="alert"
-                className="mt-3 flex items-center gap-1.5 rounded-lg bg-amber-warn/18 border border-amber-warn/45 px-2.5 py-1.5 text-xs font-semibold text-[#7A4F04]"
+                className="mt-3 flex items-center gap-2 rounded-lg bg-amber-warn/18 border border-amber-warn/45 px-3 py-2 text-xs font-semibold text-amber-ink"
               >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-warn" />
                 <span>{state.climate.warningMessage}</span>
@@ -717,7 +717,7 @@ export function DeviceGrid({
         {!isAll && show('fridge') && (
         <article
           aria-label="Fridge and Kitchen Safety"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
             match('fridge').highlighted
               ? 'border-cobalt ring-2 ring-cobalt/20'
               : 'border-stone-border'
@@ -731,7 +731,7 @@ export function DeviceGrid({
               <ThermometerSnowflake className="h-4 w-4 text-sage shrink-0" />
             </div>
 
-            <div className="mt-2.5 font-mono text-[14px] font-semibold text-charcoal-ink tabular-nums">
+            <div className="mt-3 font-mono text-[14px] font-semibold text-charcoal-ink tabular-nums">
               {state.fridge.tempF}°F{' '}
               <span className="text-taupe font-normal">•</span>{' '}
               <span className={state.fridge.ecoMode ? 'text-pine' : 'text-taupe'}>
@@ -744,10 +744,10 @@ export function DeviceGrid({
               <button
                 type="button"
                 onClick={onToggleFridgeDoorAjar}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-[12px] font-bold transition-colors cursor-pointer ${
                   state.fridge.doorAjar
-                    ? 'bg-amber-warn text-charcoal-ink shadow-[0_2px_6px_rgba(217,155,38,0.3)] hover:brightness-95'
-                    : 'bg-sage/20 text-pine border border-sage/40 hover:bg-sage/30'
+                    ? 'bg-amber-warn text-charcoal-ink hover:brightness-95'
+                    : 'bg-stone-soft text-pine border border-stone-border hover:bg-stone-border'
                 }`}
               >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -758,7 +758,7 @@ export function DeviceGrid({
             </div>
 
             {/* 3h Thermal Cutoff + Live Stove Burner Indicator */}
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-stone-soft/80 border border-stone-border px-3 py-2">
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-3 py-2">
               <div className="min-w-0">
                 <div className="text-[12px] font-semibold text-charcoal-ink leading-tight">
                   Stove · {activeBurners.length > 0 ? `${activeBurners.length} Burner On` : 'All Off'}
@@ -780,7 +780,7 @@ export function DeviceGrid({
                 <button
                   type="button"
                   onClick={onResetThermalCutoff}
-                  className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
+                  className="rounded-full bg-stone-soft border border-stone-border px-3 py-1 text-xs font-semibold text-charcoal-ink hover:bg-stone-border cursor-pointer whitespace-nowrap"
                 >
                   Reset
                 </button>
@@ -835,14 +835,14 @@ export function DeviceGrid({
 
       {/* Secondary Row: Lighting (Hue & Govee) + Locks & Water Pressure + Fireplace (or unified 3-col row on Bathroom) */}
       {showBathroomCombinedRow ? (
-        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-3 items-stretch">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 items-stretch">
           {/* Bathroom Climate */}
           <article
             aria-label="Climate HVAC"
-            className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+            className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold tracking-tight text-charcoal-ink">
+              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                 Climate / HVAC
               </h3>
               <span className="font-mono text-xs text-taupe tabular-nums">
@@ -855,7 +855,7 @@ export function DeviceGrid({
                 type="button"
                 onClick={() => onStepClimate(state.climate.targetTemp - 1)}
                 aria-label="Decrease target temperature by 1 degree"
-                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -871,7 +871,7 @@ export function DeviceGrid({
                 type="button"
                 onClick={() => onStepClimate(state.climate.targetTemp + 1)}
                 aria-label="Increase target temperature by 1 degree"
-                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -895,21 +895,21 @@ export function DeviceGrid({
           {/* Bathroom Lighting */}
           <article
             aria-label="Lighting and Scenes"
-            className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+            className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     activeLighting.enabled
-                      ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                      ? 'bg-[#FFF3D1] border-[#E7C97B] text-amber-ink'
                       : 'bg-stone-soft border-stone-border text-taupe'
                   }`}
                 >
                   <Lightbulb className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight truncate">
+                  <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight truncate">
                     Bathroom Lighting
                   </h3>
                   <div className="font-mono text-xs text-taupe tabular-nums">
@@ -943,7 +943,7 @@ export function DeviceGrid({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
                 const active = activeLighting.enabled && activeLighting.scene === scene;
                 return (
@@ -952,10 +952,10 @@ export function DeviceGrid({
                     type="button"
                     onClick={() => onSelectLightingScene(scene)}
                     aria-pressed={active}
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-cobalt text-white'
-                        : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                        : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
                     }`}
                   >
                     {scene === 'Cooking' ? 'Bright' : scene}
@@ -968,13 +968,13 @@ export function DeviceGrid({
           {/* Water Main & Fail-Open Safety (Front Door Lock moved to TopNav) */}
           <article
             aria-label="Water Main and Fail-Open Safety"
-            className={`flex flex-col justify-between gap-2 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 ${
+            className={`flex flex-col justify-between gap-2 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 ${
               state.safety.fireRuleTriggered
                 ? 'border-red-alert ring-2 ring-red-alert/25'
                 : 'border-stone-border'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-3 py-3">
               <div className="flex items-center gap-2 min-w-0">
                 <Droplets className="h-4 w-4 text-cobalt shrink-0" />
                 <div className="min-w-0">
@@ -995,13 +995,13 @@ export function DeviceGrid({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/45 border border-stone-border/80 px-2.5 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-3 py-2">
               <span className="font-mono text-xs text-taupe">Fire egress</span>
               {state.safety.fireRuleTriggered ? (
                 <button
                   type="button"
                   onClick={onResetFireRule}
-                  className="flex items-center gap-1 rounded-full bg-charcoal px-2.5 py-1 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 rounded-full bg-charcoal px-3 py-1 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
                 >
                   <Flame className="h-3 w-3 text-amber-warn" />
                   <span>Clear Alert</span>
@@ -1010,7 +1010,7 @@ export function DeviceGrid({
                 <button
                   type="button"
                   onClick={onTriggerFireRule}
-                  className="flex items-center gap-1 rounded-full bg-red-alert/12 border border-red-alert/40 px-2.5 py-1 text-xs font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 rounded-full bg-stone-soft border border-red-alert px-3 py-1 text-xs font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Flame className="h-3 w-3 shrink-0" />
                   <span>Fail-Open Rule</span>
@@ -1021,7 +1021,7 @@ export function DeviceGrid({
         </div>
       ) : ((showLighting && !isTopLightingRowView) || showSafety || isAll) && (
       <div
-        className={`grid grid-cols-1 gap-2.5 items-stretch ${
+        className={`grid grid-cols-1 gap-3 items-stretch ${
           isAll
             ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)]'
             : showLighting && !isTopLightingRowView && showSafety
@@ -1042,22 +1042,22 @@ export function DeviceGrid({
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <ChefHat className="h-4.5 w-4.5 text-sage shrink-0" aria-hidden="true" />
-                  <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink">
+                  <ChefHat className="h-4 w-4 text-sage shrink-0" aria-hidden="true" />
+                  <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                     Kitchen
                   </h3>
-                  <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 font-mono text-xs font-semibold text-taupe tabular-nums">
+                  <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-1 font-mono text-xs font-semibold text-taupe tabular-nums">
                     {kitchenAllStatuses.filter((a) => a.stateTone !== 'idle').length}/{kitchenAllStatuses.length} Active
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={onToggleFridgeDoorAjar}
-                    className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                       state.fridge.doorAjar
-                        ? 'bg-amber-warn text-charcoal-ink shadow-[0_2px_6px_rgba(217,155,38,0.3)] hover:brightness-95'
+                        ? 'bg-amber-warn text-charcoal-ink hover:brightness-95'
                         : 'bg-sage/20 text-pine border border-sage/40 hover:bg-sage/30'
                     }`}
                   >
@@ -1070,7 +1070,7 @@ export function DeviceGrid({
                     <button
                       type="button"
                       onClick={onStoveAllOff}
-                      className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-full bg-red-alert px-2.5 py-1 text-xs font-bold text-white hover:brightness-105 cursor-pointer whitespace-nowrap"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-full bg-red-alert px-3 py-1 text-xs font-bold text-white hover:brightness-105 cursor-pointer whitespace-nowrap"
                     >
                       Kill Stove
                     </button>
@@ -1078,7 +1078,7 @@ export function DeviceGrid({
                   <button
                     type="button"
                     onClick={onResetThermalCutoff}
-                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-full bg-stone-soft border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink hover:bg-[#DFD9CE] cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-full bg-stone-soft border border-stone-border px-3 py-1 text-xs font-semibold text-charcoal-ink hover:bg-stone-border cursor-pointer whitespace-nowrap"
                   >
                     Reset 3h
                   </button>
@@ -1089,7 +1089,7 @@ export function DeviceGrid({
                 {kitchenAllStatuses.map((app) => (
                   <div
                     key={app.id}
-                    className={`flex flex-col justify-between rounded-xl border px-2.5 py-2 min-w-0 ${
+                    className={`flex flex-col justify-between rounded-xl border px-3 py-2 min-w-0 ${
                       app.stateTone === 'alert'
                         ? 'bg-amber-warn/18 border-amber-warn/60'
                         : app.stateTone === 'active'
@@ -1097,7 +1097,7 @@ export function DeviceGrid({
                         : 'bg-stone-soft/65 border-stone-border'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 min-w-0">
                       <span className="text-xs font-bold text-charcoal-ink truncate">
                         {app.name}
                       </span>
@@ -1113,7 +1113,7 @@ export function DeviceGrid({
                       />
                     </div>
                     <span
-                      className={`mt-0.5 font-mono text-xs tabular-nums truncate ${
+                      className={`mt-1 font-mono text-xs tabular-nums truncate ${
                         app.stateTone === 'alert'
                           ? 'text-amber-ink font-semibold'
                           : app.stateTone === 'active'
@@ -1164,15 +1164,15 @@ export function DeviceGrid({
         {showSafety && (
         <article
           aria-label="Water Main and Fail-Open Safety"
-          className={`flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
+          className={`flex flex-col justify-between gap-3 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
             state.safety.fireRuleTriggered
               ? 'border-red-alert ring-2 ring-red-alert/25'
               : 'border-stone-border'
           }`}
         >
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 gap-3">
             {/* Water Main Valve */}
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft border border-stone-border px-3 py-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
@@ -1194,7 +1194,7 @@ export function DeviceGrid({
                         pipeHealth.worstRisk === 'Risk'
                           ? 'text-red-alert font-semibold'
                           : pipeHealth.worstRisk === 'Watch'
-                          ? 'text-[#9A6808] font-semibold'
+                          ? 'text-amber-ink font-semibold'
                           : 'text-pine'
                       }
                     >
@@ -1222,7 +1222,7 @@ export function DeviceGrid({
               <button
                 type="button"
                 onClick={onResetFireRule}
-                className="flex items-center gap-1.5 rounded-full bg-charcoal px-3.5 py-1.5 text-xs font-bold text-white hover:bg-charcoal-ink cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-xs font-bold text-white hover:bg-cobalt cursor-pointer whitespace-nowrap"
               >
                 <Flame className="h-3.5 w-3.5 text-amber-warn" />
                 <span>Clear Fire Alert</span>
@@ -1231,7 +1231,7 @@ export function DeviceGrid({
               <button
                 type="button"
                 onClick={onTriggerFireRule}
-                className="flex items-center gap-1.5 rounded-full bg-red-alert/12 border border-red-alert/40 px-3.5 py-1.5 text-xs font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-2 rounded-full bg-red-alert px-4 py-2 text-xs font-bold text-white hover:brightness-105 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Flame className="h-3.5 w-3.5 shrink-0" />
                 <span>Fail-Open Fire Rule</span>
@@ -1269,10 +1269,10 @@ function ShutterPreview({
       aria-hidden="true"
       className={`relative h-11 w-13 shrink-0 overflow-hidden rounded-lg border-2 bg-gradient-to-b from-[#9EC0E5] via-[#C6DCF0] to-[#E6EEF6] transition-all duration-200 ${
         isDragging
-          ? 'border-cobalt ring-2 ring-cobalt/25 scale-[1.04] shadow-[0_6px_14px_-4px_rgba(43,89,195,0.3)]'
+          ? 'border-cobalt ring-2 ring-cobalt/25 scale-[1.04]'
           : isSettling
-          ? 'border-cobalt/70 scale-[1.02] shadow-[inset_0_2px_4px_rgba(31,36,33,0.18)]'
-          : 'border-[#B5AFA5] shadow-[inset_0_2px_4px_rgba(31,36,33,0.18)]'
+          ? 'border-cobalt/70 scale-[1.02]'
+          : 'border-[#B5AFA5]'
       }`}
     >
       {/* Dynamic daylight sheen */}
@@ -1287,7 +1287,7 @@ function ShutterPreview({
 
       {/* Adjustable louver stack with live slat tilt */}
       <div
-        className={`absolute inset-x-0 top-0 flex flex-col justify-between bg-[#D5D1CA]/92 border-b-2 border-[#9B958C] px-0.5 py-0.5 ${
+        className={`absolute inset-x-0 top-0 flex flex-col justify-between bg-[#D5D1CA]/92 border-b-2 border-[#9B958C] px-1 py-1 ${
           isDragging ? 'transition-none' : 'transition-[height,opacity] duration-200 ease-out'
         } ${enabled ? 'opacity-100' : 'opacity-65'}`}
         style={{
@@ -1298,7 +1298,7 @@ function ShutterPreview({
         {Array.from({ length: slatCount }).map((_, idx) => (
           <span
             key={idx}
-            className="block h-[2px] w-full rounded-xs bg-[#F6F4EF] shadow-[0_1px_0_rgba(95,90,82,0.42)] transition-transform duration-150"
+            className="block h-[2px] w-full rounded-xs bg-[#F6F4EF] transition-transform duration-150"
             style={{
               transform: `rotateX(${tiltDeg}deg)`,
             }}

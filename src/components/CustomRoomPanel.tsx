@@ -96,14 +96,14 @@ export function CustomRoomPanel({
       {/* Header Banner */}
       <section
         aria-label={`${room.name} overview`}
-        className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-2.5"
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-3"
       >
-        <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackHome}
             aria-label="Back to All Home overview"
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#DFD9CE] transition-colors cursor-pointer"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-stone-border transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -147,7 +147,7 @@ export function CustomRoomPanel({
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft border border-stone-border px-3.5 py-2 text-xs font-semibold text-charcoal-ink hover:bg-[#DFD9CE] transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft border border-stone-border px-4 py-2 text-xs font-semibold text-charcoal-ink hover:bg-stone-border transition-colors cursor-pointer"
           >
             All Home
           </button>
@@ -319,7 +319,7 @@ export function CustomRoomPanel({
         ) : (
           <section
             aria-label={`${room.name} Environment Controls`}
-            className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4.5"
+            className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
           >
             <div>
               <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink">
@@ -413,14 +413,14 @@ export function CustomRoomPanel({
         {!isCameraAllowedForRoom(room) && (
           <section
             aria-label={`${room.name} Lighting`}
-            className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4.5"
+            className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                     room.lighting.enabled
-                      ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                      ? 'bg-amber-warn/20 border-amber-warn/50 text-amber-ink'
                       : 'bg-stone-soft border-stone-border text-taupe'
                   }`}
                 >
@@ -503,7 +503,7 @@ export function CustomRoomPanel({
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-cobalt text-white'
-                        : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                        : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
                     }`}
                   >
                     {sceneLabel(scene)}
@@ -525,7 +525,7 @@ export function CustomRoomPanel({
             <div
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
                 room.lighting.enabled
-                  ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                  ? 'bg-amber-warn/20 border-amber-warn/50 text-amber-ink'
                   : 'bg-stone-soft border-stone-border text-taupe'
               }`}
             >
@@ -593,7 +593,7 @@ export function CustomRoomPanel({
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-cobalt text-white'
-                      : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                      : 'bg-stone-soft text-charcoal-ink hover:bg-stone-border'
                   }`}
                 >
                   {sceneLabel(scene)}
