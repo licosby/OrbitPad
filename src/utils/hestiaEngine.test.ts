@@ -228,3 +228,49 @@ test('multi-room support provides 3 built-in bedrooms, custom room creation, and
   assert.equal(engine.extractIntercomTarget('Page Bathroom'), 'Bathroom');
 });
 
+test('room cameras exclude bathrooms strictly and aggregate custom non-bathroom cameras', async () => {
+  const engine = await import('./hestiaEngine');
+
+  assert.equal(engine.isCameraAllowedForRoom('Bathroom'), false);
+  assert.equal(engine.isCameraAllowedForRoom('Livingroom'), true);
+  assert.equal(engine.isCameraAllowedForRoom('Bedroom 2'), true);
+  assert.equal(engine.isCameraAllowedForRoom({ type: 'bathroom' }), false);
+  assert.equal(engine.isCameraAllowedForRoom({ type: 'living' }), true);
+
+  const cams = engine.createInitialRoomCameras();
+  assert.equal(cams.Livingroom.enabled, true);
+  assert.equal(cams.Kitchen.enabled, true);
+  assert.equal(cams.Library.enabled, true);
+  assert.equal(cams.Bedroom.enabled, false);
+  assert.equal(cams['Bedroom 2'].enabled, false);
+  assert.equal(cams['Bedroom 3'].enabled, false);
+
+  const guestBath = engine.createCustomRoom('Guest Bath', 'bathroom');
+  const dining = engine.createCustomRoom('Dining Room', 'living');
+  assert.ok(guestBath && dining);
+
+  const list = engine.buildSystemCameras({
+    perimeter: {
+      view: 'porch',
+      armed: true,
+      sirenActive: false,
+      motionLabel: 'Clear',
+      cameraEnabled: true,
+      storageMode: 'nvr',
+      nvrServerHost: '192.168.1.40',
+      nvrFreeTb: 2.4,
+      nvrTotalTb: 4.0,
+      lastChimeAt: null,
+    },
+    roomCameras: cams,
+    customRooms: [guestBath, dining],
+  });
+
+  // 1 porch + 6 built-in non-bathroom + 1 Dining Room (Guest Bath excluded!)
+  assert.equal(list.length, 8);
+  assert.ok(!list.some((c) => c.label.toLowerCase().includes('bath')));
+  assert.ok(list.some((c) => c.label === 'Dining Room'));
+  assert.deepEqual(engine.countActiveCameras(list), { active: 5, total: 8 });
+});
+
+

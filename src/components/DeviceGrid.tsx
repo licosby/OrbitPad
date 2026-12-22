@@ -181,17 +181,24 @@ export function DeviceGrid({
     'fridge',
     'intercom',
   ];
+  const hasShutters = show('shutters');
   const visiblePrimaryCount = primaryIds.filter(show).length;
   const primaryGridCols =
     visiblePrimaryCount >= 4
-      ? 'xl:grid-cols-4'
+      ? hasShutters
+        ? 'xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.12fr)]'
+        : 'xl:grid-cols-4'
       : visiblePrimaryCount === 3
-      ? 'xl:grid-cols-3'
+      ? hasShutters
+        ? 'xl:grid-cols-[minmax(240px,0.72fr)_minmax(0,1fr)_minmax(0,1.28fr)]'
+        : 'xl:grid-cols-3'
       : visiblePrimaryCount === 2
-      ? 'xl:grid-cols-2'
+      ? hasShutters
+        ? 'xl:grid-cols-[minmax(250px,0.72fr)_minmax(0,1.28fr)]'
+        : 'xl:grid-cols-2'
       : 'xl:grid-cols-1';
 
-  const showLighting = show('lighting');
+  const showLighting = show('lighting') && selectedRoom !== 'Library';
   const showSafety = show('safety');
   const showFireplace = show('fireplace');
   const secondaryCount = [showLighting, showSafety, showFireplace].filter(Boolean).length;
@@ -205,15 +212,15 @@ export function DeviceGrid({
   const pipeHealth = computePipeHealthSummary(state.water.branches);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {/* Primary Universal Device Row (filtered to selected room) */}
       {visiblePrimaryCount > 0 && (
-      <div className={`grid grid-cols-1 gap-3 md:grid-cols-2 ${primaryGridCols} items-stretch`}>
+      <div className={`grid grid-cols-1 gap-2.5 md:grid-cols-2 ${primaryGridCols} items-stretch`}>
         {/* 1. Window Shutters */}
         {show('shutters') && (
         <article
           aria-label="Window Shutters"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border p-4.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border p-3.5 transition-all duration-200 ${
             isDraggingShutter
               ? 'border-cobalt/70 ring-2 ring-cobalt/20 shadow-[0_8px_26px_-8px_rgba(43,89,195,0.28)]'
               : match('shutters').highlighted
@@ -223,21 +230,21 @@ export function DeviceGrid({
         >
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink">
+              <h3 className="text-[15px] font-bold tracking-tight text-charcoal-ink leading-tight">
                 Window Shutters
               </h3>
               {state.shutters.manualLockActive && (
                 <span
                   title="Manual adjustment locked out auto-glare for today"
-                  className="rounded-full bg-stone-soft px-2 py-0.5 font-mono text-[10px] font-medium text-taupe border border-stone-border whitespace-nowrap"
+                  className="rounded-full bg-stone-soft px-2 py-0.5 font-mono text-[9.5px] font-medium text-taupe border border-stone-border whitespace-nowrap"
                 >
                   Manual Lock
                 </span>
               )}
             </div>
 
-            {/* Visual Louvered Shutter Preview + Large Readout */}
-            <div className="mt-3 flex items-center gap-3.5">
+            {/* Compact Louvered Shutter Preview + Readout */}
+            <div className="mt-2.5 flex items-center gap-2.5">
               <ShutterPreview
                 position={state.shutters.position}
                 enabled={state.shutters.enabled}
@@ -247,23 +254,23 @@ export function DeviceGrid({
               <div className="min-w-0">
                 <div
                   key={readoutPopKey}
-                  className={`text-[28px] font-bold tracking-tight text-charcoal-ink tabular-nums leading-none origin-left ${
+                  className={`text-[23px] font-bold tracking-tight text-charcoal-ink tabular-nums leading-none origin-left ${
                     readoutPopKey > 0 ? 'shutter-readout-pop' : ''
                   }`}
                 >
                   {state.shutters.position}%{' '}
-                  <span className="text-[19px] font-semibold text-taupe">
+                  <span className="text-[15px] font-semibold text-taupe">
                     {state.shutters.position === 0 ? 'Closed' : 'Open'}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11.5px] font-mono text-taupe">
+                <p className="mt-1 text-[10.5px] font-mono text-taupe truncate">
                   Preset: {getShutterPresetLabel(state.shutters.position)}
                 </p>
               </div>
             </div>
 
             {/* Slider with live haptic detent ticks, ripple ring & floating tooltip */}
-            <div className="relative mt-6 mb-1">
+            <div className="relative mt-4 mb-0.5">
               <label htmlFor="shutter-slider" className="sr-only">
                 Window shutter openness percentage
               </label>
@@ -328,7 +335,7 @@ export function DeviceGrid({
               {/* Precisely aligned tactile detent notches */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative mt-1.5 h-6"
+                className="pointer-events-none relative mt-1 h-4.5"
               >
                 {[
                   { pct: 0, label: '0%', align: 'left-0 translate-x-0 items-start' },
@@ -352,7 +359,7 @@ export function DeviceGrid({
                         } ${mark.pct === 0 ? 'ml-1.5' : mark.pct === 100 ? 'mr-1.5' : ''}`}
                       />
                       <span
-                        className={`font-mono text-[9.5px] leading-none transition-colors ${
+                        className={`font-mono text-[9px] leading-none transition-colors ${
                           snapped ? 'text-cobalt font-semibold' : 'text-taupe/80'
                         }`}
                       >
@@ -366,8 +373,8 @@ export function DeviceGrid({
           </div>
 
           {/* Preset Pills + Enable Toggle */}
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-stone-border/60">
+            <div className="flex items-center gap-1">
               {[
                 { label: 'Open', value: 100 },
                 { label: 'Tilt', value: 55 },
@@ -382,7 +389,7 @@ export function DeviceGrid({
                       triggerShutterHaptic('major');
                       onSetShutters(preset.value, `${preset.label} preset`, true);
                     }}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-charcoal text-white'
                         : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
@@ -394,10 +401,8 @@ export function DeviceGrid({
               })}
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[11px] font-medium text-taupe hidden sm:inline">
-                Enable
-              </span>
               <ToggleSwitch
+                size="sm"
                 checked={state.shutters.enabled}
                 onChange={onToggleShuttersEnabled}
                 label="Enable Window Shutters"
@@ -412,7 +417,7 @@ export function DeviceGrid({
         {show('climate') && (
         <article
           aria-label="Climate HVAC"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 ${
             match('climate').highlighted
               ? 'border-cobalt ring-2 ring-cobalt/20'
               : 'border-stone-border'
@@ -509,7 +514,7 @@ export function DeviceGrid({
         {show('fridge') && (
         <article
           aria-label="Fridge and Kitchen Safety"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 ${
             match('fridge').highlighted
               ? 'border-cobalt ring-2 ring-cobalt/20'
               : 'border-stone-border'
@@ -884,13 +889,13 @@ function ShutterPreview({
   const openRatio = position / 100;
   const closedRatio = 1 - openRatio;
   const slatCount = 7;
-  const coverHeight = Math.max(8, closedRatio * 46);
+  const coverHeight = Math.max(7, closedRatio * 36);
   const tiltDeg = Math.round(openRatio * 55);
 
   return (
     <div
       aria-hidden="true"
-      className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-gradient-to-b from-[#9EC0E5] via-[#C6DCF0] to-[#E6EEF6] transition-all duration-200 ${
+      className={`relative h-11 w-13 shrink-0 overflow-hidden rounded-lg border-2 bg-gradient-to-b from-[#9EC0E5] via-[#C6DCF0] to-[#E6EEF6] transition-all duration-200 ${
         isDragging
           ? 'border-cobalt ring-2 ring-cobalt/25 scale-[1.04] shadow-[0_6px_14px_-4px_rgba(43,89,195,0.3)]'
           : isSettling

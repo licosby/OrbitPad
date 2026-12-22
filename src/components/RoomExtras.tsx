@@ -8,6 +8,7 @@ import {
   Fan,
   Gauge,
   LampDesk,
+  Lightbulb,
   Moon,
   Sparkles,
   Thermometer,
@@ -15,11 +16,19 @@ import {
   Volume2,
   Wind,
 } from 'lucide-react';
-import type { HomeState, SpecificRoomId, StoveBurner, StoveBurnerLevel } from '../types/hestia';
+import type {
+  HomeState,
+  LightingScene,
+  RoomLightingState,
+  SpecificRoomId,
+  StoveBurner,
+  StoveBurnerLevel,
+} from '../types/hestia';
 import {
   evaluateAirQuality,
   evaluateBacteriaStatus,
   evaluateClosetMoisture,
+  getSceneBrightness,
 } from '../utils/hestiaEngine';
 import { StoveMonitor } from './StoveMonitor';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -40,6 +49,11 @@ interface RoomExtrasProps {
   onUpdateLibrary: (patch: Partial<HomeState['roomExtras']['library']>, logMsg: string) => void;
   onUpdateBathroom: (patch: Partial<HomeState['roomExtras']['bathroom']>, logMsg: string) => void;
   onUpdateKitchen: (patch: Partial<HomeState['roomExtras']['kitchen']>, logMsg: string) => void;
+  libraryLighting?: RoomLightingState;
+  lightingBridges?: Pick<HomeState['lightingBridges'], 'hueEnabled' | 'goveeEnabled' | 'accentHex'>;
+  onToggleLibraryLighting?: (enabled: boolean) => void;
+  onSetLibraryLightingBrightness?: (brightness: number) => void;
+  onSelectLibraryLightingScene?: (scene: LightingScene) => void;
 }
 
 export function RoomExtras({
@@ -58,6 +72,11 @@ export function RoomExtras({
   onUpdateLibrary,
   onUpdateBathroom,
   onUpdateKitchen,
+  libraryLighting,
+  lightingBridges,
+  onToggleLibraryLighting,
+  onSetLibraryLightingBrightness,
+  onSelectLibraryLightingScene,
 }: RoomExtrasProps) {
   if (room === 'Bedroom' || room === 'Bedroom 2' || room === 'Bedroom 3') {
     const b =
@@ -311,32 +330,127 @@ export function RoomExtras({
     const lampStyle = {
       background: `linear-gradient(to right, #2B59C3 0%, #2B59C3 ${l.deskLampEnabled ? l.deskLampLevel : 0}%, #DDD7CD ${l.deskLampEnabled ? l.deskLampLevel : 0}%, #DDD7CD 100%)`,
     };
+    const roomLightPct = libraryLighting?.enabled ? libraryLighting.brightness : 0;
+    const roomLightStyle = {
+      background: `linear-gradient(to right, #2B59C3 0%, #2B59C3 ${roomLightPct}%, #DDD7CD ${roomLightPct}%, #DDD7CD 100%)`,
+    };
     return (
       <section
         aria-label="Library Reading and Study Controls"
-        className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4.5 h-full"
+        className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 h-full"
       >
-        <div>
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink">
-                Reading & Study Controls
-              </h2>
-              <p className="font-mono text-[11px] text-taupe tabular-nums">
-                {l.humidityPct}% RH · Quiet desk acoustics
-              </p>
-            </div>
-            <BookOpen className="h-4.5 w-4.5 text-cobalt shrink-0" />
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
+              Reading & Study Controls
+            </h2>
+            <p className="font-mono text-[10.5px] text-taupe tabular-nums">
+              {l.humidityPct}% RH · Quiet desk acoustics & library lighting
+            </p>
           </div>
+          <BookOpen className="h-4.5 w-4.5 text-cobalt shrink-0" />
+        </div>
 
-          <div className="rounded-xl bg-stone-soft/75 border border-stone-border p-3.5 mb-2.5">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2">
-                <LampDesk className="h-4 w-4 text-charcoal-ink" />
-                <span className="text-[13px] font-bold text-charcoal-ink">
+        {/* Overhead Library Lighting (integrated directly with Reading & Study Controls) */}
+        {libraryLighting && onToggleLibraryLighting && onSetLibraryLightingBrightness && onSelectLibraryLightingScene && (
+          <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <Lightbulb
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    libraryLighting.enabled ? 'text-[#9A6808]' : 'text-taupe'
+                  }`}
+                />
+                <span className="text-[12.5px] font-bold text-charcoal-ink whitespace-nowrap">
+                  Library Lighting
+                </span>
+                <span className="font-mono text-[10.5px] text-taupe tabular-nums">
+                  {libraryLighting.enabled
+                    ? `${libraryLighting.brightness}% · ${libraryLighting.scene}`
+                    : 'Off'}
+                </span>
+                {(lightingBridges?.hueEnabled || lightingBridges?.goveeEnabled) && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full bg-ivory border border-stone-border px-1.5 py-0.5 font-mono text-[9px] font-semibold text-charcoal-ink whitespace-nowrap"
+                    title="Synced via local Philips Hue Bridge & Govee LAN UDP"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: lightingBridges.accentHex }}
+                      aria-hidden="true"
+                    />
+                    {[
+                      lightingBridges.hueEnabled ? 'Hue' : null,
+                      lightingBridges.goveeEnabled ? 'Govee' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                )}
+              </div>
+              <ToggleSwitch
+                size="sm"
+                checked={libraryLighting.enabled}
+                onChange={onToggleLibraryLighting}
+                label="Toggle Library lighting"
+                activeColor="charcoal"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="flex-1 min-w-[120px]">
+                <label htmlFor="library-room-light-slider" className="sr-only">
+                  Library lighting brightness percentage
+                </label>
+                <input
+                  id="library-room-light-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  disabled={!libraryLighting.enabled}
+                  value={libraryLighting.brightness}
+                  onChange={(e) => onSetLibraryLightingBrightness(Number(e.target.value))}
+                  className="orbit-slider"
+                  style={roomLightStyle}
+                />
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {([
+                  { scene: 'Cooking' as LightingScene, label: 'Bright' },
+                  { scene: 'Evening' as LightingScene, label: 'Evening' },
+                  { scene: 'Night' as LightingScene, label: 'Night' },
+                ]).map(({ scene, label }) => {
+                  const active = libraryLighting.enabled && libraryLighting.scene === scene;
+                  return (
+                    <button
+                      key={scene}
+                      type="button"
+                      onClick={() => onSelectLibraryLightingScene(scene)}
+                      aria-pressed={active}
+                      title={`${label} (${getSceneBrightness(scene)}%)`}
+                      className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-cobalt text-white'
+                          : 'bg-ivory border border-stone-border text-charcoal-ink hover:bg-white'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-2">
+          <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-3 py-2">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <LampDesk className="h-3.5 w-3.5 text-charcoal-ink shrink-0" />
+                <span className="text-[12.5px] font-bold text-charcoal-ink truncate">
                   Desk Lamp
                 </span>
-                <span className="font-mono text-[11px] text-taupe tabular-nums">
+                <span className="font-mono text-[10.5px] text-taupe tabular-nums">
                   {l.deskLampEnabled ? `${l.deskLampLevel}%` : 'Off'}
                 </span>
               </div>
@@ -374,11 +488,11 @@ export function RoomExtras({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="flex items-center justify-between rounded-xl bg-stone-soft/75 border border-stone-border px-3.5 py-2.5">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-pine shrink-0" />
-                <span className="text-[12.5px] font-bold text-charcoal-ink">
+          <div className="grid grid-cols-2 sm:grid-cols-1 gap-1.5">
+            <div className="flex items-center justify-between rounded-xl bg-stone-soft/75 border border-stone-border px-3 py-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Sparkles className="h-3.5 w-3.5 text-pine shrink-0" />
+                <span className="text-[12px] font-bold text-charcoal-ink truncate">
                   Focus Mode
                 </span>
               </div>
@@ -396,10 +510,10 @@ export function RoomExtras({
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl bg-stone-soft/75 border border-stone-border px-3.5 py-2.5">
-              <div className="flex items-center gap-2">
-                <BellOff className="h-4 w-4 text-charcoal-ink shrink-0" />
-                <span className="text-[12.5px] font-bold text-charcoal-ink">
+            <div className="flex items-center justify-between rounded-xl bg-stone-soft/75 border border-stone-border px-3 py-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <BellOff className="h-3.5 w-3.5 text-charcoal-ink shrink-0" />
+                <span className="text-[12px] font-bold text-charcoal-ink truncate">
                   Quiet / DND
                 </span>
               </div>

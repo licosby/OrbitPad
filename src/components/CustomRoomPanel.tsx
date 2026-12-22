@@ -18,9 +18,11 @@ import type {
   BathroomUnitState,
   BedroomUnitState,
   CustomRoom,
+  DoorbellStorageMode,
   LightingScene,
 } from '../types/hestia';
-import { getSceneBrightness } from '../utils/hestiaEngine';
+import { getSceneBrightness, isCameraAllowedForRoom } from '../utils/hestiaEngine';
+import { RoomCameraCard } from './RoomCameraCard';
 import { RoomExtras } from './RoomExtras';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -28,6 +30,8 @@ interface CustomRoomPanelProps {
   room: CustomRoom;
   roomTempF: number;
   waterPressurePsi: number;
+  storageMode: DoorbellStorageMode;
+  onToggleCamera: (roomId: string, enabled: boolean) => void;
   onBackHome: () => void;
   onDeleteRoom: (id: string) => void;
   onUpdateRoom: (id: string, patch: Partial<CustomRoom>, logMsg?: string) => void;
@@ -68,6 +72,8 @@ export function CustomRoomPanel({
   room,
   roomTempF,
   waterPressurePsi,
+  storageMode,
+  onToggleCamera,
   onBackHome,
   onDeleteRoom,
   onUpdateRoom,
@@ -84,11 +90,11 @@ export function CustomRoomPanel({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {/* Header Banner */}
       <section
         aria-label={`${room.name} overview`}
-        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-5 py-3.5"
+        className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-2.5"
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <button
@@ -146,8 +152,35 @@ export function CustomRoomPanel({
         </div>
       </section>
 
-      {/* Main Custom Room Controls Grid */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 items-stretch">
+      {/* Top Row: Camera (non-bathroom) at the top + Controls */}
+      <div
+        className={`grid grid-cols-1 gap-2.5 ${
+          isCameraAllowedForRoom(room) ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:grid-cols-2'
+        } items-stretch`}
+      >
+        {isCameraAllowedForRoom(room) && (
+          <RoomCameraCard
+            label={room.name}
+            scene={
+              room.type === 'bedroom'
+                ? 'bedroom'
+                : room.type === 'kitchen'
+                ? 'kitchen'
+                : room.type === 'study'
+                ? 'study'
+                : room.type === 'utility'
+                ? 'utility'
+                : 'living'
+            }
+            enabled={room.cameraEnabled ?? room.type !== 'bedroom'}
+            motionLabel={
+              (room.cameraEnabled ?? room.type !== 'bedroom') ? 'Clear' : 'Privacy Off'
+            }
+            storageMode={storageMode}
+            onToggle={(enabled) => onToggleCamera(room.id, enabled)}
+          />
+        )}
+
         {/* Specialized Bedroom or Bathroom console if matching type */}
         {room.type === 'bedroom' && room.bedroom ? (
           <RoomExtras
@@ -372,55 +405,146 @@ export function CustomRoomPanel({
           </section>
         )}
 
-        {/* Lighting & Wall Outlet Card for every Custom Room */}
-        <section
-          aria-label={`${room.name} Lighting`}
-          className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                  room.lighting.enabled
-                    ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
-                    : 'bg-stone-soft border-stone-border text-taupe'
-                }`}
-              >
-                <Lightbulb className="h-4.5 w-4.5" />
-              </div>
-              <div>
-                <h2 className="text-[16px] font-bold text-charcoal-ink leading-tight">
-                  {room.name} Lighting
-                </h2>
-                <div className="font-mono text-[11px] text-taupe tabular-nums">
-                  {room.lighting.enabled
-                    ? `${room.lighting.brightness}% · ${room.lighting.scene}`
-                    : 'Off'}
+        {/* Lighting card in top row only for camera-free rooms (bathrooms) */}
+        {!isCameraAllowedForRoom(room) && (
+          <section
+            aria-label={`${room.name} Lighting`}
+            className="flex flex-col justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                    room.lighting.enabled
+                      ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                      : 'bg-stone-soft border-stone-border text-taupe'
+                  }`}
+                >
+                  <Lightbulb className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <h2 className="text-[16px] font-bold text-charcoal-ink leading-tight">
+                    {room.name} Lighting
+                  </h2>
+                  <div className="font-mono text-[11px] text-taupe tabular-nums">
+                    {room.lighting.enabled
+                      ? `${room.lighting.brightness}% · ${room.lighting.scene}`
+                      : 'Off'}
+                  </div>
                 </div>
               </div>
+
+              <ToggleSwitch
+                size="sm"
+                checked={room.lighting.enabled}
+                onChange={(checked) =>
+                  onUpdateRoom(
+                    room.id,
+                    { lighting: { ...room.lighting, enabled: checked } },
+                    `${room.name} lighting ${checked ? 'turned on' : 'turned off'}`
+                  )
+                }
+                label={`${room.name} lighting`}
+                activeColor="charcoal"
+              />
             </div>
 
-            <ToggleSwitch
-              size="sm"
-              checked={room.lighting.enabled}
-              onChange={(checked) =>
-                onUpdateRoom(
-                  room.id,
-                  { lighting: { ...room.lighting, enabled: checked } },
-                  `${room.name} lighting ${checked ? 'turned on' : 'turned off'}`
-                )
-              }
-              label={`${room.name} lighting`}
-              activeColor="charcoal"
-            />
+            <div>
+              <label htmlFor={`custom-light-${room.id}`} className="sr-only">
+                {room.name} brightness percentage
+              </label>
+              <input
+                id={`custom-light-${room.id}`}
+                type="range"
+                min={0}
+                max={100}
+                disabled={!room.lighting.enabled}
+                value={room.lighting.brightness}
+                onChange={(e) =>
+                  onUpdateRoom(room.id, {
+                    lighting: {
+                      ...room.lighting,
+                      enabled: true,
+                      brightness: Number(e.target.value),
+                      scene: 'Custom',
+                    },
+                  })
+                }
+                className="orbit-slider"
+                style={lightStyle}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
+                const active = room.lighting.enabled && room.lighting.scene === scene;
+                return (
+                  <button
+                    key={scene}
+                    type="button"
+                    onClick={() =>
+                      onUpdateRoom(
+                        room.id,
+                        {
+                          lighting: {
+                            enabled: true,
+                            scene,
+                            brightness: getSceneBrightness(scene),
+                          },
+                        },
+                        `${room.name} lighting scene: ${scene}`
+                      )
+                    }
+                    aria-pressed={active}
+                    className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-cobalt text-white'
+                        : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                    }`}
+                  >
+                    {scene}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Compact Lighting bar for non-bathroom rooms (bathroom shows Lighting in top row beside Environment) */}
+      {isCameraAllowedForRoom(room) && (
+        <section
+          aria-label={`${room.name} Lighting`}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-3"
+        >
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                room.lighting.enabled
+                  ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                  : 'bg-stone-soft border-stone-border text-taupe'
+              }`}
+            >
+              <Lightbulb className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-[14.5px] font-bold text-charcoal-ink leading-tight">
+                {room.name} Lighting
+              </h2>
+              <div className="font-mono text-[10.5px] text-taupe tabular-nums">
+                {room.lighting.enabled
+                  ? `${room.lighting.brightness}% · ${room.lighting.scene}`
+                  : 'Off'}
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label htmlFor={`custom-light-${room.id}`} className="sr-only">
+          <div className="flex-1 min-w-[140px]">
+            <label htmlFor={`custom-light-bar-${room.id}`} className="sr-only">
               {room.name} brightness percentage
             </label>
             <input
-              id={`custom-light-${room.id}`}
+              id={`custom-light-bar-${room.id}`}
               type="range"
               min={0}
               max={100}
@@ -441,7 +565,7 @@ export function CustomRoomPanel({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
               const active = room.lighting.enabled && room.lighting.scene === scene;
               return (
@@ -462,7 +586,7 @@ export function CustomRoomPanel({
                     )
                   }
                   aria-pressed={active}
-                  className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-cobalt text-white'
                       : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
@@ -472,9 +596,22 @@ export function CustomRoomPanel({
                 </button>
               );
             })}
+            <ToggleSwitch
+              size="sm"
+              checked={room.lighting.enabled}
+              onChange={(checked) =>
+                onUpdateRoom(
+                  room.id,
+                  { lighting: { ...room.lighting, enabled: checked } },
+                  `${room.name} lighting ${checked ? 'turned on' : 'turned off'}`
+                )
+              }
+              label={`${room.name} lighting`}
+              activeColor="charcoal"
+            />
           </div>
         </section>
-      </div>
+      )}
     </div>
   );
 }

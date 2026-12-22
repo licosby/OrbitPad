@@ -8,14 +8,17 @@ import { LocalCommandBar } from './components/LocalCommandBar';
 import { MediaRemote } from './components/MediaRemote';
 import { PerimeterMonitor } from './components/PerimeterMonitor';
 import { PowerChart } from './components/PowerChart';
+import { RoomCameraCard } from './components/RoomCameraCard';
 import { RoomExtras } from './components/RoomExtras';
 import { RoomHeader } from './components/RoomHeader';
+import { SystemCameraWall } from './components/SystemCameraWall';
 import { SystemsHub } from './components/SystemsHub';
 import { TopNav } from './components/TopNav';
 import type {
   ActivityEntry,
   BathroomUnitState,
   BedroomUnitState,
+  CameraRoomId,
   CommandParseResult,
   CustomRoom,
   CustomRoomType,
@@ -37,6 +40,7 @@ import type {
 } from './types/hestia';
 import {
   buildAllIntercomTargets,
+  buildSystemCameras,
   clampShutter,
   clampVolume,
   createCustomRoom,
@@ -46,12 +50,14 @@ import {
   createInitialBathroomCleaningLog,
   createInitialOutlets,
   createInitialPipeBranches,
+  createInitialRoomCameras,
   createInitialStoveBurners,
   evaluateClimateRequest,
   evaluatePoolTempRequest,
   filterActivityForRoom,
   formatClockNow,
   getSceneBrightness,
+  isCameraAllowedForRoom,
   isDeviceInRoom,
   MEDIA_PLAYLIST,
   parseLocalCommand,
@@ -148,6 +154,7 @@ const INITIAL_STATE: HomeState = {
     armed: true,
     sirenActive: false,
     motionLabel: 'Clear',
+    cameraEnabled: true,
     storageMode: 'nvr',
     nvrServerHost: '192.168.1.40',
     nvrFreeTb: 2.4,
@@ -197,6 +204,7 @@ const INITIAL_STATE: HomeState = {
     Bathroom: { enabled: false, brightness: 70, scene: 'Evening' },
     Kitchen: { enabled: true, brightness: 95, scene: 'Cooking' },
   },
+  roomCameras: createInitialRoomCameras(),
   roomExtras: {
     bedroom: {
       wakeAlarmEnabled: true,
@@ -1174,9 +1182,111 @@ export default function App() {
     [appendLog]
   );
 
+  const handleTogglePorchCamera = useCallback(
+    (enabled: boolean) => {
+      setState((prev) => ({
+        ...prev,
+        perimeter: { ...prev.perimeter, cameraEnabled: enabled },
+      }));
+      appendLog(
+        `Front Porch camera ${enabled ? 'turned ON' : 'turned OFF'}`,
+        enabled
+          ? 'Local stream active (zero cloud).'
+          : 'Privacy shutter closed locally.',
+        'info',
+        'perimeter',
+        'Livingroom'
+      );
+    },
+    [appendLog]
+  );
+
+  const handleToggleRoomCamera = useCallback(
+    (roomId: CameraRoomId, enabled: boolean) => {
+      setState((prev) => ({
+        ...prev,
+        roomCameras: {
+          ...prev.roomCameras,
+          [roomId]: {
+            ...prev.roomCameras[roomId],
+            enabled,
+            motionLabel: enabled ? 'Clear' : 'Standby',
+          },
+        },
+      }));
+      appendLog(
+        `${ROOM_METADATA[roomId].title} camera ${enabled ? 'turned ON' : 'turned OFF'}`,
+        enabled
+          ? 'Local-only room feed enabled (synced with All Home).'
+          : 'Privacy shutter closed locally (synced with All Home).',
+        'info',
+        'perimeter',
+        roomId
+      );
+    },
+    [appendLog]
+  );
+
+  const handleToggleCustomCamera = useCallback(
+    (customRoomId: string, enabled: boolean) => {
+      setState((prev) => {
+        const target = prev.customRooms.find((r) => r.id === customRoomId);
+        if (target) {
+          appendLog(
+            `${target.name} camera ${enabled ? 'turned ON' : 'turned OFF'}`,
+            enabled ? 'Local stream enabled.' : 'Privacy shutter closed.',
+            'info',
+            'perimeter',
+            'All Home'
+          );
+        }
+        return {
+          ...prev,
+          customRooms: prev.customRooms.map((r) =>
+            r.id === customRoomId ? { ...r, cameraEnabled: enabled } : r
+          ),
+        };
+      });
+    },
+    [appendLog]
+  );
+
+  const handleSetAllCameras = useCallback(
+    (enabled: boolean) => {
+      setState((prev) => {
+        const nextRoomCameras = { ...prev.roomCameras };
+        (Object.keys(nextRoomCameras) as CameraRoomId[]).forEach((key) => {
+          nextRoomCameras[key] = {
+            ...nextRoomCameras[key],
+            enabled,
+            motionLabel: enabled ? 'Clear' : 'Standby',
+          };
+        });
+        return {
+          ...prev,
+          perimeter: { ...prev.perimeter, cameraEnabled: enabled },
+          roomCameras: nextRoomCameras,
+          customRooms: prev.customRooms.map((r) =>
+            isCameraAllowedForRoom(r) ? { ...r, cameraEnabled: enabled } : r
+          ),
+        };
+      });
+      appendLog(
+        enabled ? 'All security cameras turned ON' : 'All security cameras turned OFF',
+        'Updated all non-bathroom cameras locally; bathrooms remain camera-free.',
+        enabled ? 'success' : 'info',
+        'perimeter',
+        'All Home'
+      );
+    },
+    [appendLog]
+  );
+
+  const systemCameras = buildSystemCameras(state);
+
   return (
     <div className="min-h-screen w-full bg-putty text-charcoal-ink">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24">
         {/* 1. Top Pill Navigation Bar */}
         <TopNav
           selectedRoom={state.selectedRoom}
@@ -1264,12 +1374,14 @@ export default function App() {
           onOpenAddRoom={() => setAddRoomOpen(true)}
         />
 
-        <main className="flex flex-col gap-3">
+        <main className="flex flex-col gap-2.5">
           {activeCustomRoom ? (
             <CustomRoomPanel
               room={activeCustomRoom}
               roomTempF={state.climate.currentTemp + activeCustomRoom.tempOffsetF}
               waterPressurePsi={state.water.pressurePsi}
+              storageMode={state.perimeter.storageMode}
+              onToggleCamera={handleToggleCustomCamera}
               onBackHome={() =>
                 setState((prev) => ({
                   ...prev,
@@ -1493,23 +1605,55 @@ export default function App() {
             />
           )}
 
-          {/* 2. Top Row (Filtered Activity Log + Perimeter in All Home / Livingroom, or Room Extras) */}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 items-stretch">
-            <ActivityLog
-              entries={filterActivityForRoom(activity, state.selectedRoom)}
-              onDismissEntry={handleDismissActivity}
-              localOverride={state.localOverride}
-              scopeLabel={isAll ? undefined : state.selectedRoom}
-            />
-            {isAll || state.selectedRoom === 'Livingroom' ? (
-              <PerimeterMonitor
-                view={state.perimeter.view}
-                onChangeView={(view) =>
+          {/* 2. Top Row — Security Cameras FIRST on All Home & every non-bathroom room (Bathrooms stay strictly camera-free) */}
+          {isAll && (
+            <SystemCameraWall
+              cameras={systemCameras}
+              storageMode={state.perimeter.storageMode}
+              onTogglePorchCamera={handleTogglePorchCamera}
+              onToggleRoomCamera={handleToggleRoomCamera}
+              onToggleCustomCamera={handleToggleCustomCamera}
+              onSetAllCameras={handleSetAllCameras}
+              onOpenRoom={(cam) => {
+                if (cam.kind === 'builtin' && cam.roomId) {
                   setState((prev) => ({
                     ...prev,
-                    perimeter: { ...prev.perimeter, view },
-                  }))
+                    selectedRoom: cam.roomId!,
+                    activeCustomRoomId: null,
+                  }));
+                } else if (cam.kind === 'custom' && cam.customRoomId) {
+                  setState((prev) => ({
+                    ...prev,
+                    activeCustomRoomId: cam.customRoomId!,
+                  }));
                 }
+              }}
+            />
+          )}
+
+          <div
+            className={`grid grid-cols-1 gap-2.5 items-stretch ${
+              !isAll && isCameraAllowedForRoom(state.selectedRoom)
+                ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+                : 'lg:grid-cols-2'
+            }`}
+          >
+            {isAll ? (
+              <>
+                <ActivityLog
+                  entries={filterActivityForRoom(activity, state.selectedRoom)}
+                  onDismissEntry={handleDismissActivity}
+                  localOverride={state.localOverride}
+                  scopeLabel={undefined}
+                />
+                <PerimeterMonitor
+                  view={state.perimeter.view}
+                  onChangeView={(view) =>
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, view },
+                    }))
+                  }
                 armed={state.perimeter.armed}
                 onToggleArmed={(armed) => {
                   setState((prev) => ({
@@ -1526,6 +1670,8 @@ export default function App() {
                     'Livingroom'
                   );
                 }}
+                cameraEnabled={state.perimeter.cameraEnabled}
+                onToggleCameraEnabled={handleTogglePorchCamera}
                 sirenActive={state.perimeter.sirenActive}
                 onTriggerSiren={() => {
                   setState((prev) => ({
@@ -1599,10 +1745,41 @@ export default function App() {
                 highlighted={false}
                 dimmed={false}
               />
-            ) : (
-              <RoomExtras
-                room={state.selectedRoom as Exclude<SpecificRoomId, 'Livingroom'>}
-                extras={state.roomExtras}
+              </>
+            ) : state.selectedRoom === 'Livingroom' ? (
+              <>
+                <RoomCameraCard
+                  label={state.roomCameras.Livingroom.label}
+                  scene={state.roomCameras.Livingroom.scene}
+                  enabled={state.roomCameras.Livingroom.enabled}
+                  motionLabel={
+                    state.roomCameras.Livingroom.enabled
+                      ? state.roomCameras.Livingroom.motionLabel
+                      : 'Privacy Off'
+                  }
+                  storageMode={state.perimeter.storageMode}
+                  onToggle={(enabled) =>
+                    handleToggleRoomCamera('Livingroom', enabled)
+                  }
+                />
+                <ActivityLog
+                  entries={filterActivityForRoom(activity, 'Livingroom')}
+                  onDismissEntry={handleDismissActivity}
+                  localOverride={state.localOverride}
+                  scopeLabel="Livingroom"
+                />
+              </>
+            ) : state.selectedRoom === 'Bathroom' ? (
+              <>
+                <ActivityLog
+                  entries={filterActivityForRoom(activity, 'Bathroom')}
+                  onDismissEntry={handleDismissActivity}
+                  localOverride={state.localOverride}
+                  scopeLabel="Bathroom"
+                />
+                <RoomExtras
+                  room="Bathroom"
+                  extras={state.roomExtras}
                 bathroomTempF={state.climate.currentTemp + ROOM_METADATA.Bathroom.tempOffsetF}
                 waterPressurePsi={state.water.pressurePsi}
                 stoveBurners={state.stoveBurners}
@@ -1763,6 +1940,152 @@ export default function App() {
                   appendLog(logMsg, 'Updated locally in Kitchen console.', 'info', 'kitchen', 'Kitchen');
                 }}
               />
+              </>
+            ) : (
+              <>
+                <RoomCameraCard
+                  label={
+                    state.roomCameras[state.selectedRoom as CameraRoomId].label
+                  }
+                  scene={
+                    state.roomCameras[state.selectedRoom as CameraRoomId].scene
+                  }
+                  enabled={
+                    state.roomCameras[state.selectedRoom as CameraRoomId].enabled
+                  }
+                  motionLabel={
+                    state.roomCameras[state.selectedRoom as CameraRoomId].enabled
+                      ? state.roomCameras[state.selectedRoom as CameraRoomId].motionLabel
+                      : 'Privacy Off'
+                  }
+                  storageMode={state.perimeter.storageMode}
+                  onToggle={(enabled) =>
+                    handleToggleRoomCamera(state.selectedRoom as CameraRoomId, enabled)
+                  }
+                />
+                <RoomExtras
+                  room={state.selectedRoom as Exclude<SpecificRoomId, 'Livingroom' | 'Bathroom'>}
+                  extras={state.roomExtras}
+                  bathroomTempF={state.climate.currentTemp + ROOM_METADATA.Bathroom.tempOffsetF}
+                  waterPressurePsi={state.water.pressurePsi}
+                  stoveBurners={state.stoveBurners}
+                  thermalCutoffHoursRemaining={state.fridge.thermalCutoffHoursRemaining}
+                  onCycleBurner={handleCycleBurner}
+                  onStoveAllOff={handleStoveAllOff}
+                  onMarkBathroomCleaned={() => {}}
+                  onRunToiletUvSanitize={() => {}}
+                  onTestToiletBacteria={() => {}}
+                  onUpdateBedroom={(patch, logMsg) => {
+                    const room = state.selectedRoom;
+                    setState((prev) => {
+                      if (room === 'Bedroom 2' || room === 'Bedroom 3') {
+                        return {
+                          ...prev,
+                          roomExtras: {
+                            ...prev.roomExtras,
+                            extraBedrooms: {
+                              ...prev.roomExtras.extraBedrooms,
+                              [room]: {
+                                ...prev.roomExtras.extraBedrooms[room],
+                                ...patch,
+                              },
+                            },
+                          },
+                        };
+                      }
+                      return {
+                        ...prev,
+                        roomExtras: {
+                          ...prev.roomExtras,
+                          bedroom: { ...prev.roomExtras.bedroom, ...patch },
+                        },
+                      };
+                    });
+                    appendLog(
+                      logMsg,
+                      `Updated locally in ${room === 'Bedroom 2' || room === 'Bedroom 3' ? room : 'Primary Bedroom'} console.`,
+                      'info',
+                      'climate',
+                      room === 'Bedroom 2' || room === 'Bedroom 3' ? room : 'Bedroom'
+                    );
+                  }}
+                  onUpdateLibrary={(patch, logMsg) => {
+                    setState((prev) => ({
+                      ...prev,
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        library: { ...prev.roomExtras.library, ...patch },
+                      },
+                    }));
+                    appendLog(logMsg, 'Updated locally in Library console.', 'info', 'lighting', 'Library');
+                  }}
+                  onUpdateBathroom={() => {}}
+                  onUpdateKitchen={(patch, logMsg) => {
+                    setState((prev) => ({
+                      ...prev,
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        kitchen: { ...prev.roomExtras.kitchen, ...patch },
+                      },
+                    }));
+                    appendLog(logMsg, 'Updated locally in Kitchen console.', 'info', 'kitchen', 'Kitchen');
+                  }}
+                  libraryLighting={state.roomLighting.Library}
+                  lightingBridges={state.lightingBridges}
+                  onToggleLibraryLighting={(enabled) => {
+                    setState((prev) => ({
+                      ...prev,
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Library: { ...prev.roomLighting.Library, enabled },
+                      },
+                    }));
+                    appendLog(
+                      enabled ? 'Library lights turned on' : 'Library lights turned off',
+                      'Updated from Reading & Study Controls over local LAN bridge.',
+                      'info',
+                      'lighting',
+                      'Library'
+                    );
+                  }}
+                  onSetLibraryLightingBrightness={(brightness) => {
+                    setState((prev) => ({
+                      ...prev,
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Library: {
+                          ...prev.roomLighting.Library,
+                          enabled: true,
+                          brightness,
+                          scene: 'Custom',
+                        },
+                      },
+                    }));
+                  }}
+                  onSelectLibraryLightingScene={(scene: LightingScene) => {
+                    const brightness = getSceneBrightness(scene);
+                    setState((prev) => ({
+                      ...prev,
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Library: {
+                          ...prev.roomLighting.Library,
+                          enabled: true,
+                          scene,
+                          brightness,
+                        },
+                      },
+                    }));
+                    appendLog(
+                      `Library lighting scene: ${scene} (${brightness}%)`,
+                      'Applied from Reading & Study Controls over local LAN bridge.',
+                      'info',
+                      'lighting',
+                      'Library'
+                    );
+                  }}
+                />
+              </>
             )}
           </div>
 
@@ -2008,6 +2331,18 @@ export default function App() {
             onTriggerFireRule={handleTriggerFireRule}
             onResetFireRule={handleResetFireRule}
           />
+
+          {/* 3a. Compact Activity Log on rooms whose top row is Camera + Room Sensors */}
+          {!isAll &&
+            state.selectedRoom !== 'Livingroom' &&
+            state.selectedRoom !== 'Bathroom' && (
+              <ActivityLog
+                entries={filterActivityForRoom(activity, state.selectedRoom)}
+                onDismissEntry={handleDismissActivity}
+                localOverride={state.localOverride}
+                scopeLabel={state.selectedRoom}
+              />
+            )}
 
           {/* 3b. Whole-Home Systems Hub (Outlets, Appliances, Heated Pool, Philips Hue & Govee, Water & Pipes) */}
           <SystemsHub

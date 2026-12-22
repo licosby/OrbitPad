@@ -3,10 +3,12 @@ import {
   BathroomCleaningItem,
   BathroomUnitState,
   BedroomUnitState,
+  CameraRoomId,
   CommandParseResult,
   CustomRoom,
   CustomRoomType,
   DeviceCardId,
+  HomeState,
   HueGoveeState,
   IntercomRoom,
   LightingScene,
@@ -17,6 +19,7 @@ import {
   ParsedAction,
   PipeBranchStatus,
   PowerRange,
+  RoomCameraState,
   RoomId,
   SmartAppliance,
   SmartOutlet,
@@ -268,6 +271,8 @@ export function createCustomRoom(
     outletWatts: type === 'utility' ? 35 : type === 'study' ? 68 : 22,
     fanOn: false,
     doorClosed: true,
+    // Bathrooms are strict zero-camera privacy zones; bedrooms start OFF by default
+    cameraEnabled: type === 'bathroom' ? undefined : type !== 'bedroom',
   };
 
   if (type === 'bedroom') {
@@ -277,6 +282,140 @@ export function createCustomRoom(
   }
 
   return base;
+}
+
+export function isCameraAllowedForRoom(room: RoomId | { type: CustomRoomType }): boolean {
+  if (typeof room === 'string') {
+    return room !== 'Bathroom';
+  }
+  return room.type !== 'bathroom';
+}
+
+export function createInitialRoomCameras(): Record<CameraRoomId, RoomCameraState> {
+  return {
+    Livingroom: {
+      id: 'cam-livingroom',
+      label: 'Livingroom',
+      enabled: true,
+      motionLabel: 'Clear',
+      scene: 'living',
+    },
+    Bedroom: {
+      id: 'cam-bedroom',
+      label: 'Primary Bed',
+      enabled: false,
+      motionLabel: 'Standby',
+      scene: 'bedroom',
+    },
+    'Bedroom 2': {
+      id: 'cam-bedroom-2',
+      label: 'Bedroom 2',
+      enabled: false,
+      motionLabel: 'Standby',
+      scene: 'bedroom',
+    },
+    'Bedroom 3': {
+      id: 'cam-bedroom-3',
+      label: 'Bedroom 3',
+      enabled: false,
+      motionLabel: 'Standby',
+      scene: 'bedroom',
+    },
+    Library: {
+      id: 'cam-library',
+      label: 'Library',
+      enabled: true,
+      motionLabel: 'Clear',
+      scene: 'library',
+    },
+    Kitchen: {
+      id: 'cam-kitchen',
+      label: 'Kitchen',
+      enabled: true,
+      motionLabel: 'Clear',
+      scene: 'kitchen',
+    },
+  };
+}
+
+export interface SystemCameraEntry {
+  key: string;
+  kind: 'porch' | 'builtin' | 'custom';
+  roomId?: CameraRoomId;
+  customRoomId?: string;
+  label: string;
+  enabled: boolean;
+  motionLabel: string;
+  scene: RoomCameraState['scene'];
+}
+
+export function buildSystemCameras(state: Pick<HomeState, 'perimeter' | 'roomCameras' | 'customRooms'>): SystemCameraEntry[] {
+  const entries: SystemCameraEntry[] = [
+    {
+      key: 'porch',
+      kind: 'porch',
+      label: 'Front Porch',
+      enabled: state.perimeter.cameraEnabled,
+      motionLabel: state.perimeter.motionLabel,
+      scene: 'porch',
+    },
+  ];
+
+  const order: CameraRoomId[] = [
+    'Livingroom',
+    'Bedroom',
+    'Bedroom 2',
+    'Bedroom 3',
+    'Library',
+    'Kitchen',
+  ];
+  for (const roomId of order) {
+    const cam = state.roomCameras[roomId];
+    entries.push({
+      key: cam.id,
+      kind: 'builtin',
+      roomId,
+      label: cam.label,
+      enabled: cam.enabled,
+      motionLabel: cam.enabled ? cam.motionLabel : 'Privacy Off',
+      scene: cam.scene,
+    });
+  }
+
+  for (const custom of state.customRooms) {
+    if (!isCameraAllowedForRoom(custom)) continue;
+    const enabled = custom.cameraEnabled ?? custom.type !== 'bedroom';
+    entries.push({
+      key: `cam-${custom.id}`,
+      kind: 'custom',
+      customRoomId: custom.id,
+      label: custom.name,
+      enabled,
+      motionLabel: enabled ? 'Clear' : 'Privacy Off',
+      scene:
+        custom.type === 'bedroom'
+          ? 'bedroom'
+          : custom.type === 'kitchen'
+          ? 'kitchen'
+          : custom.type === 'study'
+          ? 'study'
+          : custom.type === 'utility'
+          ? 'utility'
+          : 'living',
+    });
+  }
+
+  return entries;
+}
+
+export function countActiveCameras(cameras: Array<{ enabled: boolean }>): {
+  active: number;
+  total: number;
+} {
+  return {
+    active: cameras.filter((c) => c.enabled).length,
+    total: cameras.length,
+  };
 }
 
 export function isBedroomRoomId(room: RoomId): room is 'Bedroom' | 'Bedroom 2' | 'Bedroom 3' {

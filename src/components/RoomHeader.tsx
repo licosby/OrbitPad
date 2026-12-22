@@ -45,20 +45,20 @@ export function RoomHeader({
   return (
     <section
       aria-label={`${meta.title} overview`}
-      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-5 py-3.5"
+      className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-4 py-2.5"
     >
-      <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onBackHome}
           aria-label="Back to All Home overview"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#DFD9CE] transition-colors cursor-pointer"
+          className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#DFD9CE] transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
 
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cobalt/12 border border-cobalt/25 text-cobalt">
-          <Icon className="h-5 w-5" />
+        <div className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-cobalt/12 border border-cobalt/25 text-cobalt">
+          <Icon className="h-4.5 w-4.5" />
         </div>
 
         <div className="min-w-0">

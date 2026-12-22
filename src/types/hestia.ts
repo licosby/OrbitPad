@@ -228,6 +228,7 @@ export interface HomeState {
     armed: boolean;
     sirenActive: boolean;
     motionLabel: string;
+    cameraEnabled: boolean;
     storageMode: DoorbellStorageMode;
     nvrServerHost: string;
     nvrFreeTb: number;
@@ -255,6 +256,7 @@ export interface HomeState {
   powerRange: PowerRange;
 
   roomLighting: Record<SpecificRoomId, RoomLightingState>;
+  roomCameras: Record<CameraRoomId, RoomCameraState>;
 
   roomExtras: {
     bedroom: BedroomUnitState;
@@ -315,8 +317,19 @@ export interface CustomRoom {
   outletWatts: number;
   fanOn: boolean;
   doorClosed: boolean;
+  cameraEnabled?: boolean;
   bedroom?: BedroomUnitState;
   bathroom?: BathroomUnitState;
+}
+
+export type CameraRoomId = Exclude<SpecificRoomId, 'Bathroom'>;
+
+export interface RoomCameraState {
+  id: string;
+  label: string;
+  enabled: boolean;
+  motionLabel: string;
+  scene: 'porch' | 'living' | 'bedroom' | 'library' | 'kitchen' | 'study' | 'utility';
 }
 
 export interface BathroomCleaningItem {

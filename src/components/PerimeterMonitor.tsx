@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BellRing, HardDrive, ShieldAlert, ShieldCheck, Square, Volume2 } from 'lucide-react';
+import { BellRing, CameraOff, HardDrive, ShieldAlert, ShieldCheck, Square, Volume2 } from 'lucide-react';
 import type { DoorbellStorageMode, PerimeterView } from '../types/hestia';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -8,6 +8,8 @@ interface PerimeterMonitorProps {
   onChangeView: (view: PerimeterView) => void;
   armed: boolean;
   onToggleArmed: (armed: boolean) => void;
+  cameraEnabled: boolean;
+  onToggleCameraEnabled: (enabled: boolean) => void;
   sirenActive: boolean;
   onTriggerSiren: () => void;
   onStopSiren: () => void;
@@ -31,6 +33,8 @@ export function PerimeterMonitor({
   onChangeView,
   armed,
   onToggleArmed,
+  cameraEnabled,
+  onToggleCameraEnabled,
   sirenActive,
   onTriggerSiren,
   onStopSiren,
@@ -179,33 +183,55 @@ export function PerimeterMonitor({
         {/* Viewport */}
         <div className="relative flex-1 overflow-hidden rounded-xl border border-stone-border bg-[#202623] min-h-[146px]">
           {view === 'porch' ? (
-            <PorchFeedScene
-              armed={armed}
-              nightMode={nightMode}
-              sirenActive={sirenActive}
-              clockText={clockText}
-            />
+            cameraEnabled ? (
+              <PorchFeedScene
+                armed={armed}
+                nightMode={nightMode}
+                sirenActive={sirenActive}
+                clockText={clockText}
+              />
+            ) : (
+              <div className="flex h-full min-h-[146px] flex-col items-center justify-center bg-[#232624] px-4 text-center text-[#DDD7CD]">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#313633] border border-[#454B47]">
+                  <CameraOff className="h-5 w-5 text-[#A9A296]" />
+                </div>
+                <div className="text-[13px] font-bold text-white">
+                  Porch Camera Off
+                </div>
+                <div className="mt-0.5 font-mono text-[10px] text-[#A9A296]">
+                  Privacy shutter closed · 0 KB stream
+                </div>
+              </div>
+            )
           ) : (
             <AirGapNetworkMap nodeName={nodeName} armed={armed} />
           )}
 
-          {/* Top-left Live Badge */}
+          {/* Top-left Live / Off Badge */}
           <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-charcoal/80 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-white border border-white/15">
-            <span
-              className="h-2 w-2 rounded-full bg-red-alert"
-              aria-hidden="true"
-            />
-            <span>Live</span>
-            <span className="font-mono text-[10px] text-white/80 tabular-nums">
-              · {clockText}
-            </span>
+            {view === 'porch' && !cameraEnabled ? (
+              <span>OFF · Privacy</span>
+            ) : (
+              <>
+                <span
+                  className="h-2 w-2 rounded-full bg-red-alert"
+                  aria-hidden="true"
+                />
+                <span>Live</span>
+                <span className="font-mono text-[10px] text-white/80 tabular-nums">
+                  · {clockText}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Bottom RAM-only / zero egress overlay */}
           <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[10px] font-mono text-white/95">
             <span className="rounded-md bg-charcoal/75 px-2 py-0.5 backdrop-blur-xs">
               {view === 'porch'
-                ? storageMode === 'nvr'
+                ? !cameraEnabled
+                  ? 'Camera Off • Sensor Chime Ready'
+                  : storageMode === 'nvr'
                   ? `Saved to Home Server • Encrypted RTSP`
                   : 'RAM-Only • Zero Recording'
                 : 'LAN Isolated • 0.00 KB Egress'}
@@ -228,21 +254,34 @@ export function PerimeterMonitor({
         <div className="flex sm:w-[176px] shrink-0 flex-col justify-between gap-3 rounded-xl bg-stone-soft/75 border border-stone-border p-3.5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-bold text-charcoal-ink leading-tight">
+              <span className="text-[12.5px] font-bold text-charcoal-ink leading-tight">
                 Arm Exterior
               </span>
               <ToggleSwitch
+                size="sm"
                 checked={armed}
                 onChange={onToggleArmed}
                 label="Arm Exterior perimeter"
                 activeColor="pine"
               />
             </div>
-            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-taupe">
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-bold text-charcoal-ink leading-tight">
+                Porch Cam
+              </span>
+              <ToggleSwitch
+                size="sm"
+                checked={cameraEnabled}
+                onChange={onToggleCameraEnabled}
+                label="Front Porch camera power"
+                activeColor="cobalt"
+              />
+            </div>
+            <p className="mt-1.5 flex items-center gap-1.5 text-[10.5px] font-medium text-taupe">
               {armed ? (
                 <>
                   <ShieldCheck className="h-3.5 w-3.5 text-pine shrink-0" />
-                  <span>Doorbell & porch armed</span>
+                  <span>{cameraEnabled ? 'Live & armed' : 'Cam off · Armed'}</span>
                 </>
               ) : (
                 <>
