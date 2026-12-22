@@ -1,0 +1,6 @@
+{
+  "name": "OrbitPad | Hestia OS",
+  "description": "Air-gapped, local-first smart home wall console with universal media remote, room-to-room intercom, explainable activity logs, and in-browser Hugging Face AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
