@@ -36,19 +36,24 @@ export function ToggleSwitch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex ${trackClasses} shrink-0 items-center rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+      className={`group relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
         disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer'
-      } ${
-        checked
-          ? COLOR_MAP[activeColor]
-          : 'bg-[#D8D2C8] shadow-[inset_0_1px_2px_rgba(31,36,33,0.18)]'
       }`}
     >
       <span
-        className={`inline-block ${thumbClasses} transform rounded-full bg-ivory shadow-[0_1px_3px_rgba(31,36,33,0.28)] transition-transform duration-150 ease-out ${
-          checked ? translateChecked : translateUnchecked
+        aria-hidden="true"
+        className={`relative inline-flex ${trackClasses} shrink-0 items-center rounded-full transition-colors duration-150 ${
+          checked
+            ? COLOR_MAP[activeColor]
+            : 'bg-[#C4BDB1] shadow-[inset_0_1px_2px_rgba(31,36,33,0.22)]'
         }`}
-      />
+      >
+        <span
+          className={`inline-block ${thumbClasses} transform rounded-full bg-ivory shadow-[0_1px_3px_rgba(31,36,33,0.3)] transition-transform duration-150 ease-out ${
+            checked ? translateChecked : translateUnchecked
+          }`}
+        />
+      </span>
     </button>
   );
 }

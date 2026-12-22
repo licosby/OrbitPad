@@ -85,13 +85,13 @@ export function RoomExtras({
       aq.label === 'Good'
         ? 'bg-sage/20 text-pine border-sage/35'
         : aq.label === 'Moderate'
-        ? 'bg-amber-warn/20 text-[#8A5D0A] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
         : 'bg-red-alert/15 text-red-alert border-red-alert/35';
     const closetBadge =
       closet.label === 'Fresh'
         ? 'bg-sage/20 text-pine border-sage/35'
         : closet.label === 'Watch'
-        ? 'bg-amber-warn/20 text-[#8A5D0A] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
         : 'bg-red-alert/15 text-red-alert border-red-alert/35';
     const closetBar =
       closet.label === 'Musty Risk'
@@ -110,11 +110,11 @@ export function RoomExtras({
             <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
               Air Quality, Closet & Sleep
             </h2>
-            <p className="text-[11px] text-taupe">
+            <p className="text-xs text-taupe">
               Room air quality, humidity, anti-musty closet guard & sleep gear
             </p>
           </div>
-          <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-bold ${aqBadge}`}>
+          <span className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${aqBadge}`}>
             AQI: {aq.label} ({aq.score})
           </span>
         </div>
@@ -122,42 +122,42 @@ export function RoomExtras({
         {/* Air Quality & Moisture Telemetry Row */}
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-taupe">
+            <div className="flex items-center gap-1 text-xs font-semibold text-taupe">
               <Wind className="h-3 w-3 text-pine" />
               <span>Air Quality</span>
             </div>
             <div className="mt-0.5 font-mono text-[14.5px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {b.pm25} µg/m³
             </div>
-            <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+            <div className="font-mono text-xs text-taupe tabular-nums">
               PM2.5 · {b.co2Ppm} ppm CO₂
             </div>
           </div>
 
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-taupe">
+            <div className="flex items-center gap-1 text-xs font-semibold text-taupe">
               <Droplets className="h-3 w-3 text-cobalt" />
               <span>Room Moisture</span>
             </div>
             <div className="mt-0.5 font-mono text-[14.5px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {b.humidityPct}% RH
             </div>
-            <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+            <div className="font-mono text-xs text-taupe tabular-nums">
               VOC Index {b.vocIndex}
             </div>
           </div>
 
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-semibold text-taupe">Closet</span>
-              <span className={`rounded-full border px-1.5 py-0.2 font-mono text-[8.5px] font-bold ${closetBadge}`}>
+              <span className="text-xs font-semibold text-taupe">Closet</span>
+              <span className={`rounded-full border px-1.5 py-0.2 font-mono text-xs font-bold ${closetBadge}`}>
                 {closet.label}
               </span>
             </div>
             <div className="mt-0.5 font-mono text-[14.5px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {b.closet.moisturePct}% RH
             </div>
-            <div className="font-mono text-[9.5px] text-taupe">
+            <div className="font-mono text-xs text-taupe">
               Door {b.closet.doorClosed ? 'Closed' : 'Open'}
             </div>
           </div>
@@ -170,7 +170,7 @@ export function RoomExtras({
               <div className="text-[12.5px] font-bold text-charcoal-ink leading-tight">
                 Closet Moisture Guard
               </div>
-              <div className="text-[10.5px] text-taupe">
+              <div className="text-xs text-taupe">
                 {closet.note}
               </div>
             </div>
@@ -188,12 +188,12 @@ export function RoomExtras({
                       : 'Closet moisture returned to 44% RH (Fresh)'
                   );
                 }}
-                className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-[10.5px] font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
+                className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
               >
                 {b.closet.moisturePct >= 62 ? 'Clear Test' : 'Test Damp'}
               </button>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10.5px] font-semibold text-charcoal-ink">
+                <span className="text-xs font-semibold text-charcoal-ink">
                   Dehumidifier
                 </span>
                 <ToggleSwitch
@@ -229,10 +229,10 @@ export function RoomExtras({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div className="flex items-center justify-between rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-charcoal-ink truncate">
+              <div className="text-xs font-bold text-charcoal-ink truncate">
                 Purifier
               </div>
-              <div className="font-mono text-[9.5px] text-taupe">
+              <div className="font-mono text-xs text-taupe">
                 {b.airPurifierOn ? 'HEPA On' : 'Idle'}
               </div>
             </div>
@@ -252,10 +252,10 @@ export function RoomExtras({
 
           <div className="flex items-center justify-between rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-charcoal-ink truncate">
+              <div className="text-xs font-bold text-charcoal-ink truncate">
                 Alarm
               </div>
-              <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+              <div className="font-mono text-xs text-taupe tabular-nums">
                 {b.wakeAlarmTime} AM
               </div>
             </div>
@@ -275,10 +275,10 @@ export function RoomExtras({
 
           <div className="flex items-center justify-between rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-charcoal-ink truncate">
+              <div className="text-xs font-bold text-charcoal-ink truncate">
                 Noise
               </div>
-              <div className="font-mono text-[9.5px] text-taupe">
+              <div className="font-mono text-xs text-taupe">
                 Rain loop
               </div>
             </div>
@@ -298,10 +298,10 @@ export function RoomExtras({
 
           <div className="flex items-center justify-between rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-charcoal-ink truncate">
+              <div className="text-xs font-bold text-charcoal-ink truncate">
                 Fan
               </div>
-              <div className="font-mono text-[9.5px] text-taupe">
+              <div className="font-mono text-xs text-taupe">
                 {b.ceilingFan ? 'Low' : 'Off'}
               </div>
             </div>
@@ -338,7 +338,7 @@ export function RoomExtras({
             <h2 className="text-[16.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Reading & Study Controls
             </h2>
-            <p className="text-[11px] text-taupe">
+            <p className="text-xs text-taupe">
               Desk task lighting, acoustic focus & room comfort balance
             </p>
           </div>
@@ -347,25 +347,25 @@ export function RoomExtras({
 
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-            <div className="text-[10px] font-semibold text-taupe">Humidity</div>
+            <div className="text-xs font-semibold text-taupe">Humidity</div>
             <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {l.humidityPct}% RH
             </div>
-            <div className="font-mono text-[9.5px] text-pine">Paper safe</div>
+            <div className="font-mono text-xs text-pine">Paper safe</div>
           </div>
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-            <div className="text-[10px] font-semibold text-taupe">Desk Lamp</div>
+            <div className="text-xs font-semibold text-taupe">Desk Lamp</div>
             <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink tabular-nums leading-tight">
               {l.deskLampEnabled ? `${l.deskLampLevel}%` : 'Off'}
             </div>
-            <div className="font-mono text-[9.5px] text-taupe">Task beam</div>
+            <div className="font-mono text-xs text-taupe">Task beam</div>
           </div>
           <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-            <div className="text-[10px] font-semibold text-taupe">Acoustics</div>
+            <div className="text-xs font-semibold text-taupe">Acoustics</div>
             <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink leading-tight">
               {l.doNotDisturb ? 'Quiet' : 'Open'}
             </div>
-            <div className="font-mono text-[9.5px] text-taupe">
+            <div className="font-mono text-xs text-taupe">
               {l.focusMode ? 'Focus on' : 'Normal'}
             </div>
           </div>
@@ -379,7 +379,7 @@ export function RoomExtras({
                 <span className="text-[12.5px] font-bold text-charcoal-ink truncate">
                   Desk Lamp
                 </span>
-                <span className="font-mono text-[10.5px] text-taupe tabular-nums">
+                <span className="font-mono text-xs text-taupe tabular-nums">
                   {l.deskLampEnabled ? `${l.deskLampLevel}%` : 'Off'}
                 </span>
               </div>
@@ -478,7 +478,7 @@ export function RoomExtras({
       bacteria.level === 'High'
         ? 'bg-red-alert/15 text-red-alert border-red-alert/30'
         : bacteria.level === 'Elevated'
-        ? 'bg-amber-warn/20 text-[#8A5D0A] border-amber-warn/40'
+        ? 'bg-amber-warn/20 text-[#7A4F04] border-amber-warn/40'
         : 'bg-sage/20 text-pine border-sage/35';
 
     return (
@@ -492,11 +492,11 @@ export function RoomExtras({
             <h2 className="text-[16.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Environment & Hygiene
             </h2>
-            <p className="text-[11px] text-taupe">
+            <p className="text-xs text-taupe">
               Moisture, temp, pressure, cleaning log & smart toilet sensor
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-pine/12 border border-pine/30 px-2.5 py-1 font-mono text-[10px] font-bold text-pine whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 rounded-full bg-pine/12 border border-pine/30 px-2.5 py-1 font-mono text-xs font-bold text-pine whitespace-nowrap">
             <CameraOff className="h-3 w-3 shrink-0" />
             <span>NO CAMERAS · PRIVACY ZONE</span>
           </span>
@@ -508,40 +508,40 @@ export function RoomExtras({
             {/* Moisture / Temp / Pressure Telemetry Row */}
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-                <div className="flex items-center gap-1 text-[10px] font-semibold text-taupe">
+                <div className="flex items-center gap-1 text-xs font-semibold text-taupe">
                   <Droplets className="h-3 w-3 text-cobalt" />
                   <span>Moisture</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink tabular-nums leading-tight">
                   {ba.humidityPct}% RH
                 </div>
-                <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+                <div className="font-mono text-xs text-taupe tabular-nums">
                   Dew {ba.dewPointF}°F
                 </div>
               </div>
 
               <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-                <div className="flex items-center gap-1 text-[10px] font-semibold text-taupe">
+                <div className="flex items-center gap-1 text-xs font-semibold text-taupe">
                   <Thermometer className="h-3 w-3 text-amber-warn" />
                   <span>Temp</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink tabular-nums leading-tight">
                   {bathroomTempF}°F
                 </div>
-                <div className="font-mono text-[9.5px] text-taupe">
+                <div className="font-mono text-xs text-taupe">
                   Floor radiant
                 </div>
               </div>
 
               <div className="rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
-                <div className="flex items-center gap-1 text-[10px] font-semibold text-taupe">
+                <div className="flex items-center gap-1 text-xs font-semibold text-taupe">
                   <Gauge className="h-3 w-3 text-pine" />
                   <span>Pressure</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[15px] font-bold text-charcoal-ink tabular-nums leading-tight">
                   {waterPressurePsi} PSI
                 </div>
-                <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+                <div className="font-mono text-xs text-taupe tabular-nums">
                   {ba.pressureHpa} hPa
                 </div>
               </div>
@@ -556,12 +556,12 @@ export function RoomExtras({
                       Smart Toilet Bacteria Sensor
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-bold ${badgeColor}`}
+                      className={`rounded-full border px-2 py-0.5 font-mono text-xs font-bold ${badgeColor}`}
                     >
                       {bacteria.level}
                     </span>
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-taupe tabular-nums">
+                  <div className="mt-0.5 font-mono text-xs text-taupe tabular-nums">
                     ATP: {ba.toiletSensor.bacteriaCfu} CFU/cm² · Lid {ba.toiletSensor.lidClosed ? 'Closed' : 'Open'} · {ba.toiletSensor.lastSanitizedLabel}
                   </div>
                 </div>
@@ -570,14 +570,14 @@ export function RoomExtras({
                   <button
                     type="button"
                     onClick={onTestToiletBacteria}
-                    className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-[10.5px] font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
+                    className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
                   >
                     {bacteria.level === 'High' || bacteria.level === 'Elevated' ? 'Re-scan' : 'Test Alert'}
                   </button>
                   <button
                     type="button"
                     onClick={onRunToiletUvSanitize}
-                    className="inline-flex items-center gap-1 rounded-full bg-cobalt px-2.5 py-1 text-[10.5px] font-bold text-white hover:bg-cobalt-dark cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-full bg-cobalt px-2.5 py-1 text-xs font-bold text-white hover:bg-cobalt-dark cursor-pointer whitespace-nowrap"
                   >
                     <Sparkles className="h-3 w-3" />
                     <span>UV-C Sanitize</span>
@@ -591,7 +591,7 @@ export function RoomExtras({
                   style={{ width: `${Math.max(4, bacteria.pct)}%` }}
                 />
               </div>
-              <p className="mt-1 text-[10px] text-taupe">{bacteria.recommendation}</p>
+              <p className="mt-1 text-xs text-taupe">{bacteria.recommendation}</p>
             </div>
           </div>
 
@@ -607,12 +607,12 @@ export function RoomExtras({
                     className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1 text-[11.5px] font-bold text-charcoal-ink truncate">
+                      <div className="flex items-center gap-1 text-xs font-bold text-charcoal-ink truncate">
                         {fresh && <CheckCircle2 className="h-3 w-3 text-pine shrink-0" />}
                         <span className="truncate">{item.label}</span>
                       </div>
                       <div
-                        className={`font-mono text-[9.5px] ${
+                        className={`font-mono text-xs ${
                           fresh
                             ? 'text-pine font-semibold'
                             : overdue
@@ -626,7 +626,7 @@ export function RoomExtras({
                     <button
                       type="button"
                       onClick={() => onMarkBathroomCleaned(item.id)}
-                      className="shrink-0 rounded-full bg-ivory hover:bg-white border border-stone-border px-2 py-0.5 text-[10px] font-semibold text-charcoal-ink cursor-pointer whitespace-nowrap"
+                      className="shrink-0 rounded-full bg-ivory hover:bg-white border border-stone-border px-2 py-0.5 text-xs font-semibold text-charcoal-ink cursor-pointer whitespace-nowrap"
                     >
                       {fresh ? 'Logged' : 'Clean Now'}
                     </button>
@@ -637,7 +637,7 @@ export function RoomExtras({
 
             <div className="grid grid-cols-3 gap-2">
               <div className="flex items-center justify-between gap-1.5 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
-                <span className="text-[11px] font-semibold text-charcoal-ink truncate">Defogger</span>
+                <span className="text-xs font-semibold text-charcoal-ink truncate">Defogger</span>
                 <ToggleSwitch
                   size="sm"
                   checked={ba.mirrorDefogger}
@@ -652,7 +652,7 @@ export function RoomExtras({
                 />
               </div>
               <div className="flex items-center justify-between gap-1.5 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
-                <span className="text-[11px] font-semibold text-charcoal-ink truncate">Towel Rack</span>
+                <span className="text-xs font-semibold text-charcoal-ink truncate">Towel Rack</span>
                 <ToggleSwitch
                   size="sm"
                   checked={ba.towelWarmer}
@@ -667,7 +667,7 @@ export function RoomExtras({
                 />
               </div>
               <div className="flex items-center justify-between gap-1.5 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-charcoal-ink truncate">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-charcoal-ink truncate">
                   <Wind className="h-3 w-3 text-taupe shrink-0" />
                   Exhaust
                 </span>
@@ -703,7 +703,7 @@ export function RoomExtras({
           <h2 className="text-[16.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
             Appliances & Ventilation
           </h2>
-          <p className="text-[11px] text-taupe">
+          <p className="text-xs text-taupe">
             Stove monitor, range hood, fridge, under-cabinet light & dishwasher
           </p>
         </div>
@@ -720,7 +720,7 @@ export function RoomExtras({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
         <div className="flex items-center justify-between gap-1.5 rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
           <div className="min-w-0">
-            <div className="text-[11.5px] font-bold text-charcoal-ink truncate">
+            <div className="text-xs font-bold text-charcoal-ink truncate">
               Hood Vent
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -735,7 +735,7 @@ export function RoomExtras({
                     )
                   }
                   aria-pressed={k.rangeHoodLevel === lvl}
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold transition-colors cursor-pointer ${
                     k.rangeHoodLevel === lvl
                       ? 'bg-charcoal text-white'
                       : 'bg-ivory border border-stone-border text-charcoal-ink hover:bg-white'
@@ -750,10 +750,10 @@ export function RoomExtras({
 
         <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
           <div className="min-w-0">
-            <div className="text-[11.5px] font-bold text-charcoal-ink truncate">
+            <div className="text-xs font-bold text-charcoal-ink truncate">
               Under-Cabinet
             </div>
-            <div className="text-[10px] text-taupe">
+            <div className="text-xs text-taupe">
               3000K task
             </div>
           </div>
@@ -773,10 +773,10 @@ export function RoomExtras({
 
         <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/75 border border-stone-border px-2.5 py-2">
           <div className="min-w-0">
-            <div className="text-[11.5px] font-bold text-charcoal-ink truncate">
+            <div className="text-xs font-bold text-charcoal-ink truncate">
               Dishwasher
             </div>
-            <div className="font-mono text-[10px] text-taupe truncate">
+            <div className="font-mono text-xs text-taupe truncate">
               {k.dishwasherRunning ? 'Eco · 48m' : 'Standby'}
             </div>
           </div>
@@ -803,14 +803,14 @@ export function RoomExtras({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-[12px] font-bold text-charcoal-ink">Fridge</span>
-                <span className="font-mono text-[11px] font-semibold text-charcoal-ink tabular-nums">
+                <span className="font-mono text-xs font-semibold text-charcoal-ink tabular-nums">
                   {fridge.tempF}°F
                 </span>
-                <span className={`font-mono text-[10px] font-semibold ${fridge.ecoMode ? 'text-pine' : 'text-taupe'}`}>
+                <span className={`font-mono text-xs font-semibold ${fridge.ecoMode ? 'text-pine' : 'text-taupe'}`}>
                   {fridge.ecoMode ? 'Eco' : 'Standard'}
                 </span>
               </div>
-              <div className="font-mono text-[9.5px] text-taupe tabular-nums">
+              <div className="font-mono text-xs text-taupe tabular-nums">
                 3h thermal guard · {fridge.thermalCutoffHoursRemaining.toFixed(1)}h left
               </div>
             </div>
@@ -818,9 +818,9 @@ export function RoomExtras({
             <button
               type="button"
               onClick={onToggleFridgeDoorAjar}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 fridge.doorAjar
-                  ? 'bg-amber-warn text-white hover:brightness-95'
+                  ? 'bg-amber-warn text-charcoal-ink hover:brightness-95'
                   : 'bg-sage/20 text-pine border border-sage/40 hover:bg-sage/30'
               }`}
             >
@@ -833,12 +833,12 @@ export function RoomExtras({
             <button
               type="button"
               onClick={onResetThermalCutoff}
-              className="rounded-full bg-ivory border border-stone-border px-2 py-0.5 text-[10px] font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
+              className="rounded-full bg-ivory border border-stone-border px-2 py-0.5 text-xs font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
             >
               Reset Guard
             </button>
             <div className="flex items-center gap-1">
-              <span className="text-[10.5px] font-semibold text-charcoal-ink">Eco</span>
+              <span className="text-xs font-semibold text-charcoal-ink">Eco</span>
               <ToggleSwitch
                 size="sm"
                 checked={fridge.ecoMode}
@@ -848,7 +848,7 @@ export function RoomExtras({
               />
             </div>
             <div className="flex items-center gap-1">
-              <span className="text-[10.5px] font-semibold text-charcoal-ink">Circuit</span>
+              <span className="text-xs font-semibold text-charcoal-ink">Circuit</span>
               <ToggleSwitch
                 size="sm"
                 checked={fridge.controlEnabled}

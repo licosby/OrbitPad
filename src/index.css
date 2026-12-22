@@ -7,13 +7,14 @@
   --color-stone-soft: #E8E3DA;
   --color-charcoal: #232624;
   --color-charcoal-ink: #1F2421;
-  --color-taupe: #7A746B;
+  --color-taupe: #565048;
   --color-cobalt: #2B59C3;
   --color-cobalt-dark: #2147A0;
-  --color-sage: #7D9B76;
-  --color-pine: #2D6A4F;
+  --color-sage: #5A7754;
+  --color-pine: #245B43;
   --color-amber-warn: #D99B26;
-  --color-red-alert: #D6453A;
+  --color-amber-ink: #7A4F04;
+  --color-red-alert: #BA2F25;
 
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -28,31 +29,56 @@
   color-scheme: light;
 }
 
+html {
+  font-size: 16px;
+}
+
 html,
 body {
   background-color: #F2EFE9;
   color: #1F2421;
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
+  overflow-x: clip;
 }
 
-/* Tactile console range sliders */
+/* Tactile console range sliders — crisp 8px bar inside a 44px touch target */
 input[type="range"].orbit-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 44px !important;
+  padding: 18px 0 !important;
+  background-color: transparent !important;
+  background-clip: content-box !important;
+  background-origin: content-box !important;
   border-radius: 9999px;
   outline: none;
   cursor: pointer;
 }
 
+input[type="range"].orbit-slider:focus-visible {
+  outline: 2px solid #2B59C3;
+  outline-offset: 2px;
+}
+
 input[type="range"].orbit-slider:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Guarantee comfortable 44x44px minimum touch targets on mobile viewports */
+@media (max-width: 639px) {
+  button,
+  a {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 input[type="range"].orbit-slider::-webkit-slider-thumb {

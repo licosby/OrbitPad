@@ -35,7 +35,7 @@ export function StoveMonitor({
             <div className="text-[12.5px] font-bold text-charcoal-ink leading-tight">
               Stove Burner Monitor
             </div>
-            <div className="font-mono text-[10.5px] text-taupe tabular-nums">
+            <div className="font-mono text-xs text-taupe tabular-nums">
               {activeCount > 0
                 ? `${activeCount} active · Peak ${maxTemp}°F · Cutoff ${thermalCutoffHoursRemaining.toFixed(1)}h`
                 : `All burners off · Peak ${maxTemp}°F`}
@@ -46,7 +46,7 @@ export function StoveMonitor({
           type="button"
           onClick={onAllOff}
           disabled={activeCount === 0}
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             activeCount > 0
               ? 'bg-red-alert text-white hover:brightness-105'
               : 'bg-ivory border border-stone-border text-taupe opacity-60 cursor-not-allowed'
@@ -64,9 +64,9 @@ export function StoveMonitor({
             burner.level === 'High'
               ? 'border-red-alert bg-red-alert/12 text-red-alert'
               : burner.level === 'Med'
-              ? 'border-amber-warn bg-amber-warn/18 text-[#8A5D0A]'
+              ? 'border-amber-warn bg-amber-warn/18 text-[#7A4F04]'
               : burner.level === 'Simmer'
-              ? 'border-[#C99B3B] bg-[#FFF4D6] text-[#8A5D0A]'
+              ? 'border-[#C99B3B] bg-[#FFF4D6] text-[#7A4F04]'
               : 'border-stone-border bg-ivory text-taupe';
 
           return (
@@ -77,7 +77,7 @@ export function StoveMonitor({
               aria-label={`${burner.label} burner: ${burner.level} at ${burner.tempF} degrees. Click to cycle level.`}
               className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2 transition-all active:scale-95 cursor-pointer ${ringStyle}`}
             >
-              <span className="text-[10.5px] font-semibold text-charcoal-ink leading-none">
+              <span className="text-xs font-semibold text-charcoal-ink leading-none">
                 {burner.label}
               </span>
               <span
@@ -99,7 +99,7 @@ export function StoveMonitor({
                   }`}
                 />
               </span>
-              <span className="mt-1 font-mono text-[10px] font-bold tabular-nums leading-none">
+              <span className="mt-1 font-mono text-xs font-bold tabular-nums leading-none">
                 {burner.level} · {burner.tempF}°F
               </span>
             </button>

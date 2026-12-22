@@ -18,7 +18,7 @@ interface SmallAppliancesCardProps {
 }
 
 function getApplianceIcon(id: string) {
-  if (id === 'sa-coffee') return <Coffee className="h-3.5 w-3.5 text-[#8A5D0A] shrink-0" />;
+  if (id === 'sa-coffee') return <Coffee className="h-3.5 w-3.5 text-[#7A4F04] shrink-0" />;
   if (id === 'sa-airfryer') return <Flame className="h-3.5 w-3.5 text-red-alert shrink-0" />;
   if (id === 'sa-kettle') return <Zap className="h-3.5 w-3.5 text-cobalt shrink-0" />;
   if (id === 'sa-blender') return <Blend className="h-3.5 w-3.5 text-pine shrink-0" />;
@@ -44,11 +44,11 @@ export function SmallAppliancesCard({
             <h3 className="text-[15.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Small Appliances
             </h3>
-            <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 font-mono text-[10px] font-semibold text-charcoal-ink tabular-nums whitespace-nowrap">
+            <span className="rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 font-mono text-xs font-semibold text-charcoal-ink tabular-nums whitespace-nowrap">
               {activeCount}/{items.length} On · {totalWatts}W
             </span>
           </div>
-          <p className="text-[11px] text-taupe">
+          <p className="text-xs text-taupe">
             Toaster, coffee pot, air fryer, kettle & countertop gear
           </p>
         </div>
@@ -57,7 +57,7 @@ export function SmallAppliancesCard({
           type="button"
           onClick={onAllOff}
           disabled={activeCount === 0}
-          className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E1DBD0] border border-stone-border px-2.5 py-1 text-[10.5px] font-semibold text-charcoal-ink cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E1DBD0] border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
         >
           <PowerOff className="h-3 w-3" />
           <span>All Off</span>
@@ -90,7 +90,7 @@ export function SmallAppliancesCard({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-1 font-mono text-[9.5px] text-taupe tabular-nums">
+            <div className="flex items-center justify-between gap-1 font-mono text-xs text-taupe tabular-nums">
               <span className="truncate">{item.on ? item.mode : 'Standby'}</span>
               <span className="shrink-0">{item.watts}W</span>
             </div>

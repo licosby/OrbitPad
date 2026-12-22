@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
+  Unlock,
   X,
 } from 'lucide-react';
 import {
@@ -30,6 +31,9 @@ interface TopNavProps {
   localOverride: boolean;
   onToggleLocalOverride: () => void;
   ispOutage: boolean;
+  frontDoorLocked: boolean;
+  fireRuleTriggered?: boolean;
+  onToggleFrontDoorLock: (locked: boolean) => void;
   activity: ActivityEntry[];
   onDismissActivity: (id: string) => void;
   onOpenAuditLog: () => void;
@@ -44,6 +48,9 @@ export function TopNav({
   localOverride,
   onToggleLocalOverride,
   ispOutage,
+  frontDoorLocked,
+  fireRuleTriggered = false,
+  onToggleFrontDoorLock,
   activity,
   onDismissActivity,
   onOpenAuditLog,
@@ -85,34 +92,75 @@ export function TopNav({
     (entry) => !(entry.severity === 'warning' && entry.dismissible && !entry.dismissed)
   );
 
+  const doorBtnClasses = fireRuleTriggered
+    ? 'bg-red-alert hover:brightness-110 border-[#FFABA3] text-white'
+    : frontDoorLocked
+    ? 'bg-pine hover:bg-[#2C6B50] border-[#4A9171] text-white'
+    : 'bg-amber-warn hover:brightness-95 border-[#F1C566] text-charcoal-ink';
+
+  const doorStatusLabel = fireRuleTriggered
+    ? 'Door Open'
+    : frontDoorLocked
+    ? 'Door Locked'
+    : 'Unlocked';
+
+  const renderFrontDoorButton = (className = '') => (
+    <button
+      type="button"
+      onClick={() => onToggleFrontDoorLock(!frontDoorLocked)}
+      aria-pressed={frontDoorLocked}
+      aria-label={
+        fireRuleTriggered
+          ? 'Front Door unlocked by fire rule. Click to lock.'
+          : frontDoorLocked
+          ? 'Front Door locked. Click to unlock.'
+          : 'Front Door unlocked. Click to lock.'
+      }
+      title={
+        fireRuleTriggered
+          ? 'Fire egress rule unlocked Front Door'
+          : frontDoorLocked
+          ? 'Front Door deadbolt locked — click to unlock'
+          : 'Front Door deadbolt unlocked — click to lock'
+      }
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7BA3F5] ${doorBtnClasses} ${className}`}
+    >
+      {frontDoorLocked ? (
+        <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <Unlock className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+      <span>{doorStatusLabel}</span>
+    </button>
+  );
+
   return (
-    <header className="relative z-40 w-full rounded-2xl bg-charcoal text-ivory shadow-[var(--shadow-console)] border border-[#343936]">
-      <div className="flex flex-col gap-3 px-4 py-3 xl:flex-row xl:items-center xl:justify-between xl:gap-5 xl:px-5">
+    <header className="relative md:sticky md:top-2.5 z-40 w-full max-w-full min-w-0 rounded-2xl bg-charcoal text-ivory shadow-[var(--shadow-console)] border border-[#343936]">
+      <div className="flex flex-col gap-3 px-4 py-3 xl:flex-row xl:items-center xl:justify-between xl:gap-3 xl:px-4 min-w-0">
         {/* Left: OP Sphere Brand Lockup */}
-        <div className="flex items-center justify-between gap-4 xl:justify-start shrink-0">
-          <div className="flex items-center gap-3">
-            <OrbitLogo size={42} />
+        <div className="flex items-center justify-between gap-2 xl:justify-start shrink-0">
+          <div className="flex items-center gap-2.5">
+            <OrbitLogo size={40} />
             <div className="leading-none">
-              <div className="text-[20px] font-bold tracking-tight text-white whitespace-nowrap">
+              <h1 className="text-[19px] font-bold tracking-tight text-white whitespace-nowrap m-0">
                 OrbitPad
-              </div>
-              <div className="mt-1 font-mono text-[10px] font-medium tracking-[0.18em] text-[#C8C3B9] uppercase whitespace-nowrap">
+              </h1>
+              <div className="mt-1 font-mono text-xs font-medium tracking-[0.12em] text-[#DDD7CD] uppercase whitespace-nowrap">
                 Hestia OS
               </div>
             </div>
           </div>
 
-          {/* Mobile compact Air-Gap pill */}
-          <div className="flex items-center gap-1.5 rounded-full bg-pine px-3 py-1 font-mono text-[11px] font-medium text-white xl:hidden whitespace-nowrap">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span>0 KB CLOUD</span>
+          {/* Mobile / Tablet persistent Front Door Lock right at the top */}
+          <div className="flex items-center gap-2 xl:hidden">
+            {renderFrontDoorButton()}
           </div>
         </div>
 
-        {/* Center: Room Filter Tabs */}
+        {/* Center: Quieter Room Filter Navigation Tabs */}
         <nav
           aria-label="Room filter"
-          className="flex items-center gap-1 overflow-x-auto pb-0.5 xl:pb-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-1 xl:w-auto xl:pb-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {PRIMARY_NAV_TABS.map((room) => {
             const isBedGroup =
@@ -127,11 +175,11 @@ export function TopNav({
                 key={room}
                 type="button"
                 onClick={() => onSelectRoom(room)}
-                aria-pressed={active}
-                className={`rounded-full px-3.5 py-2 text-[13px] font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+                aria-current={active ? 'page' : undefined}
+                className={`relative inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-2 text-[13.5px] font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7BA3F5] ${
                   active
-                    ? 'bg-cobalt text-white shadow-[0_2px_8px_rgba(43,89,195,0.45)]'
-                    : 'text-[#DDD7CD] hover:bg-[#313633] hover:text-white'
+                    ? 'bg-[#353B38] text-white after:absolute after:bottom-1.5 after:left-2.5 after:right-2.5 after:h-0.5 after:rounded-full after:bg-[#7BA3F5]'
+                    : 'text-[#E3DDD3] hover:bg-[#2E3330] hover:text-white'
                 }`}
               >
                 {label}
@@ -140,23 +188,26 @@ export function TopNav({
           })}
         </nav>
 
-        {/* Right: Air-Gap Status + Hearth Note (Activity Log Drawer) + Hardware Simulation Switches */}
-        <div className="flex flex-wrap items-center gap-2.5 xl:flex-nowrap shrink-0">
+        {/* Right: Air-Gap Status + Front Door Lock + Hearth Note + Hardware Switches */}
+        <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap shrink-0">
+          {/* Desktop persistent Front Door Lock */}
+          <div className="hidden xl:flex">{renderFrontDoorButton()}</div>
+
           {/* Air-gapped badge */}
           <div
-            className={`hidden xl:flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`hidden 2xl:flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               ispOutage
                 ? 'bg-amber-warn text-charcoal-ink'
                 : 'bg-pine text-white'
             }`}
           >
             {ispOutage ? (
-              <ShieldOff className="h-3.5 w-3.5 shrink-0" />
+              <ShieldOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             ) : (
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
             <span>
-              {ispOutage ? 'OFFLINE • LOCAL ONLY' : 'AIR-GAPPED • 0 KB CLOUD'}
+              {ispOutage ? 'OFFLINE • LOCAL' : '0 KB CLOUD'}
             </span>
           </div>
 
@@ -170,23 +221,23 @@ export function TopNav({
               }}
               aria-expanded={notesOpen}
               aria-controls="hearth-note-panel"
-              className={`group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`group inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7BA3F5] ${
                 notesOpen
-                  ? 'bg-cobalt border-cobalt text-white shadow-[0_2px_8px_rgba(43,89,195,0.45)]'
+                  ? 'bg-[#353B38] border-[#7BA3F5] text-white'
                   : activeWarningsAll.length > 0
-                  ? 'bg-amber-warn/20 hover:bg-amber-warn/30 border-amber-warn/70 text-[#FFE8B3]'
-                  : 'bg-[#2E322F] hover:bg-[#383D39] border-[#3E4340] text-[#E5DFD6]'
+                  ? 'bg-amber-warn/20 hover:bg-amber-warn/30 border-amber-warn text-[#FFF0C7]'
+                  : 'bg-[#2E322F] hover:bg-[#383D39] border-[#4A504C] text-[#F1ECE4]'
               }`}
             >
-              <ClipboardList className="h-3.5 w-3.5 shrink-0" />
+              <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>HearthNote</span>
               <span
-                className={`inline-flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold leading-none tabular-nums ${
+                className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 font-mono text-xs font-bold leading-none tabular-nums ${
                   notesOpen
                     ? 'bg-white/20 text-white'
                     : activeWarningsAll.length > 0
                     ? 'bg-amber-warn text-charcoal-ink'
-                    : 'bg-[#3B403D] text-[#DDD7CD]'
+                    : 'bg-[#414743] text-[#F1ECE4]'
                 }`}
               >
                 {activeWarningsAll.length > 0
@@ -205,25 +256,25 @@ export function TopNav({
                 {/* Header */}
                 <div className="flex items-start justify-between gap-2 border-b border-stone-border/80 bg-stone-soft/50 px-4 py-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-[15.5px] font-bold tracking-tight text-charcoal-ink leading-tight">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                         HearthNote
                       </h2>
-                      <span className="rounded-full bg-ivory border border-stone-border px-2 py-0.5 font-mono text-[9.5px] font-semibold text-taupe tabular-nums">
+                      <span className="rounded-full bg-ivory border border-stone-border px-2 py-0.5 font-mono text-xs font-semibold text-taupe tabular-nums">
                         {visibleEntries.length} events
                       </span>
                       {localOverride && (
-                        <span className="rounded-full bg-amber-warn/20 border border-amber-warn/40 px-2 py-0.5 text-[9.5px] font-semibold text-[#8A5D0A]">
+                        <span className="rounded-full bg-amber-warn/25 border border-amber-warn/50 px-2 py-0.5 text-xs font-semibold text-amber-ink">
                           Frozen
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-taupe mt-0.5">
+                    <p className="text-xs text-taupe mt-0.5">
                       {auditSummary.total} logged · {auditSummary.activeAlerts} alert{auditSummary.activeAlerts === 1 ? '' : 's'} · {auditSummary.resolved} resolved
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -232,17 +283,17 @@ export function TopNav({
                       }}
                       title="Open full audit log"
                       aria-label="Expand full audit log"
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory hover:bg-cobalt hover:text-white hover:border-cobalt border border-stone-border text-charcoal-ink cursor-pointer transition-colors"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-ivory hover:bg-cobalt hover:text-white hover:border-cobalt border border-stone-border text-charcoal-ink cursor-pointer transition-colors"
                     >
-                      <Maximize2 className="h-3.5 w-3.5" />
+                      <Maximize2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setNotesOpen(false)}
                       aria-label="Close HearthNote"
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory hover:bg-[#E4DFD6] border border-stone-border text-charcoal-ink cursor-pointer"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-ivory hover:bg-[#E4DFD6] border border-stone-border text-charcoal-ink cursor-pointer"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -250,12 +301,12 @@ export function TopNav({
                 {/* Scope Toggle */}
                 {selectedRoom !== 'All Home' && (
                   <div className="flex items-center justify-between gap-2 border-b border-stone-border/60 px-4 py-2 bg-ivory">
-                    <div className="inline-flex items-center rounded-full bg-stone-soft p-0.5 border border-stone-border">
+                    <div className="inline-flex items-center gap-2 rounded-xl bg-stone-soft p-1 border border-stone-border">
                       <button
                         type="button"
                         onClick={() => setNotesScope('all')}
                         aria-pressed={notesScope === 'all'}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                        className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                           notesScope === 'all'
                             ? 'bg-charcoal text-white'
                             : 'text-taupe hover:text-charcoal-ink'
@@ -267,7 +318,7 @@ export function TopNav({
                         type="button"
                         onClick={() => setNotesScope('room')}
                         aria-pressed={notesScope === 'room'}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                        className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                           notesScope === 'room'
                             ? 'bg-charcoal text-white'
                             : 'text-taupe hover:text-charcoal-ink'
@@ -279,22 +330,22 @@ export function TopNav({
                   </div>
                 )}
 
-                {/* Active Attention Warnings */}
+                {/* Active Attention Warnings (WCAG AA dark text on amber) */}
                 {visibleWarnings.length > 0 && (
-                  <div className="flex flex-col gap-1.5 px-4 pt-3">
+                  <div className="flex flex-col gap-2 px-4 pt-3">
                     {visibleWarnings.map((alert) => (
                       <div
                         key={alert.id}
                         role="alert"
-                        className="flex items-center justify-between gap-2.5 rounded-xl bg-amber-warn px-3 py-2 text-white shadow-[0_2px_6px_rgba(217,155,38,0.28)]"
+                        className="flex items-center justify-between gap-2.5 rounded-xl bg-amber-warn px-3 py-2.5 text-charcoal-ink shadow-[0_2px_6px_rgba(217,155,38,0.28)]"
                       >
                         <div className="flex items-start gap-2 min-w-0">
-                          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-white" />
+                          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-charcoal-ink" aria-hidden="true" />
                           <div className="min-w-0">
-                            <div className="text-[12px] font-bold leading-tight">
+                            <div className="text-[13px] font-bold leading-tight">
                               {alert.message}
                             </div>
-                            <div className="text-[10.5px] text-white/90 leading-snug">
+                            <div className="text-xs text-[#2E2410] leading-snug mt-0.5">
                               {alert.reason}
                             </div>
                           </div>
@@ -302,7 +353,7 @@ export function TopNav({
                         <button
                           type="button"
                           onClick={() => onDismissActivity(alert.id)}
-                          className="shrink-0 rounded-full bg-charcoal/25 hover:bg-charcoal/40 px-2.5 py-1 text-[10.5px] font-semibold text-white cursor-pointer whitespace-nowrap"
+                          className="shrink-0 min-h-[44px] rounded-xl bg-charcoal hover:bg-[#343936] px-3 py-2 text-xs font-semibold text-white cursor-pointer whitespace-nowrap"
                         >
                           Dismiss
                         </button>
@@ -314,42 +365,42 @@ export function TopNav({
                 {/* Scrollable Chronological Feed Preview */}
                 <div className="max-h-[260px] overflow-y-auto console-scroll px-4 py-3">
                   {feedEntries.length === 0 && visibleWarnings.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-stone-border bg-putty/40 px-3 py-6 text-center text-[12px] text-taupe">
+                    <div className="rounded-xl border border-dashed border-stone-border bg-putty/40 px-3 py-6 text-center text-[13px] text-taupe">
                       No local activity recorded yet.
                     </div>
                   ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-2.5">
                       {feedEntries.slice(0, 6).map((entry) => (
                         <li
                           key={entry.id}
-                          className="flex items-start gap-2.5 border-b border-stone-border/60 pb-2 last:border-b-0 last:pb-0"
+                          className="flex items-start gap-2.5 border-b border-stone-border/60 pb-2.5 last:border-b-0 last:pb-0"
                         >
                           <div className="mt-0.5 shrink-0">
                             {entry.severity === 'critical' ? (
-                              <ShieldAlert className="h-3.5 w-3.5 text-red-alert" />
+                              <ShieldAlert className="h-4 w-4 text-red-alert" aria-hidden="true" />
                             ) : entry.severity === 'warning' ? (
-                              <AlertTriangle className="h-3.5 w-3.5 text-amber-warn" />
+                              <AlertTriangle className="h-4 w-4 text-amber-ink" aria-hidden="true" />
                             ) : entry.severity === 'success' ? (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-pine" />
+                              <CheckCircle2 className="h-4 w-4 text-pine" aria-hidden="true" />
                             ) : (
-                              <Info className="h-3.5 w-3.5 text-cobalt" />
+                              <Info className="h-4 w-4 text-cobalt" aria-hidden="true" />
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-x-1.5 text-[12px] leading-snug">
-                              <span className="font-mono text-[10px] font-medium text-taupe tabular-nums whitespace-nowrap">
+                            <div className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] leading-snug">
+                              <span className="font-mono text-xs font-medium text-taupe tabular-nums whitespace-nowrap">
                                 {entry.timestamp}
                               </span>
                               <span className="font-semibold text-charcoal-ink">
                                 {entry.message}
                               </span>
                               {entry.dismissed && (
-                                <span className="text-[10px] font-semibold text-pine">
+                                <span className="text-xs font-semibold text-pine">
                                   · Resolved
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-taupe mt-0.5 leading-snug">
+                            <p className="text-xs text-taupe mt-0.5 leading-snug">
                               {entry.reason}
                             </p>
                           </div>
@@ -367,9 +418,9 @@ export function TopNav({
                       setNotesOpen(false);
                       onOpenAuditLog();
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-charcoal hover:bg-cobalt px-3 py-2 text-[12px] font-semibold text-white cursor-pointer transition-colors"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-charcoal hover:bg-cobalt px-3 py-2 text-[13px] font-semibold text-white cursor-pointer transition-colors"
                   >
-                    <ClipboardList className="h-3.5 w-3.5" />
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
                     <span>View Full Audit Log ({auditSummary.total})</span>
                   </button>
                 </div>
@@ -378,22 +429,22 @@ export function TopNav({
           </div>
 
           {/* Physical Hardware Simulation Switches */}
-          <div className="flex items-center gap-1.5 pl-1 border-l border-[#3B403D]">
+          <div className="flex items-center gap-2 pl-2 border-l border-[#424844]">
             <button
               type="button"
               onClick={onToggleMicMute}
               aria-pressed={micMute}
               title="Simulate physical hardware Mic Mute slider"
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7BA3F5] ${
                 micMute
-                  ? 'bg-red-alert/20 border-red-alert text-[#FFB6B0]'
-                  : 'bg-[#2E322F] border-[#434845] text-[#D7D1C7] hover:bg-[#393E3B]'
+                  ? 'bg-red-alert/25 border-[#EF6F65] text-[#FFD1CC]'
+                  : 'bg-[#2E322F] border-[#4A504C] text-[#F1ECE4] hover:bg-[#393E3B]'
               }`}
             >
               {micMute ? (
-                <MicOff className="h-3.5 w-3.5 shrink-0 text-red-alert" />
+                <MicOff className="h-4 w-4 shrink-0 text-[#FFD1CC]" aria-hidden="true" />
               ) : (
-                <Mic className="h-3.5 w-3.5 shrink-0 text-sage" />
+                <Mic className="h-4 w-4 shrink-0 text-[#9AC092]" aria-hidden="true" />
               )}
               <span>{micMute ? 'Mic Muted' : 'Mic Mute'}</span>
             </button>
@@ -403,18 +454,19 @@ export function TopNav({
               onClick={onToggleLocalOverride}
               aria-pressed={localOverride}
               title="Simulate physical Local Override switch (freezes all automations)"
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7BA3F5] ${
                 localOverride
-                  ? 'bg-amber-warn/25 border-amber-warn text-[#FFE3A6]'
-                  : 'bg-[#2E322F] border-[#434845] text-[#D7D1C7] hover:bg-[#393E3B]'
+                  ? 'bg-amber-warn/25 border-amber-warn text-[#FFF0C7]'
+                  : 'bg-[#2E322F] border-[#4A504C] text-[#F1ECE4] hover:bg-[#393E3B]'
               }`}
             >
               <Lock
-                className={`h-3.5 w-3.5 shrink-0 ${
-                  localOverride ? 'text-amber-warn' : 'text-[#A9A296]'
+                className={`h-4 w-4 shrink-0 ${
+                  localOverride ? 'text-amber-warn' : 'text-[#CFC8BC]'
                 }`}
+                aria-hidden="true"
               />
-              <span>{localOverride ? 'Override ON' : 'Local Override'}</span>
+              <span>{localOverride ? 'Override ON' : 'Override'}</span>
             </button>
           </div>
         </div>

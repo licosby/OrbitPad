@@ -40,7 +40,7 @@ export function FireplaceCard({
               <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
                 Fireplace
               </h3>
-              <p className="font-mono text-[11px] text-taupe tabular-nums">
+              <p className="font-mono text-xs text-taupe tabular-nums">
                 {active
                   ? `${fireplace.level} Flame · Glass ${fireplace.surfaceTempF}°F`
                   : `Pilot Ready · Glass ${fireplace.surfaceTempF}°F`}
@@ -72,7 +72,7 @@ export function FireplaceCard({
                   isSelected
                     ? lvl === 'Off'
                       ? 'bg-charcoal text-white'
-                      : 'bg-amber-warn text-white shadow-[0_2px_6px_rgba(217,155,38,0.3)]'
+                      : 'bg-amber-warn text-charcoal-ink shadow-[0_2px_6px_rgba(217,155,38,0.3)]'
                     : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
                 }`}
               >
@@ -84,7 +84,7 @@ export function FireplaceCard({
       </div>
 
       <div className="mt-3.5 flex items-center justify-between gap-2 pt-2.5 border-t border-stone-border/60">
-        <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-taupe">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-taupe">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>Child Lock · Auto-off {fireplace.autoOffMinutes}m</span>
         </div>

@@ -129,27 +129,26 @@ export function AllRoomsStrip({
   return (
     <section
       aria-label="All house rooms"
-      className="rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-3.5 py-2.5"
+      className="w-full max-w-full overflow-hidden rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] px-3.5 py-2.5"
     >
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between min-w-0">
         <div className="flex items-center gap-2 shrink-0 pr-1">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-stone-soft border border-stone-border text-charcoal-ink">
-            <Home className="h-3.5 w-3.5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-soft border border-stone-border text-charcoal-ink">
+            <Home className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <div className="text-[12px] font-bold text-charcoal-ink whitespace-nowrap">
+            <div className="text-xs font-bold text-charcoal-ink whitespace-nowrap">
               All Rooms
             </div>
-            <div className="font-mono text-[10px] text-taupe tabular-nums whitespace-nowrap">
+            <div className="font-mono text-xs text-taupe tabular-nums whitespace-nowrap">
               {totalRoomCount} zones
             </div>
           </div>
         </div>
 
-        {/* Scrollable/wrapping room chip bar — every single room accessible */}
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0 flex-1 min-w-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="list"
+        {/* Scrollable quiet room navigation tabs */}
+        <nav
+          className="relative flex w-full max-w-full items-center gap-2 overflow-x-auto pb-1 lg:pb-0 flex-1 min-w-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Room list"
         >
           {builtInRooms.map((room) => {
@@ -162,36 +161,41 @@ export function AllRoomsStrip({
             return (
               <button
                 key={room}
-                role="listitem"
                 type="button"
                 onClick={() => onSelectRoom(room)}
-                aria-pressed={active}
-                className={`group flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all shrink-0 cursor-pointer ${
+                aria-current={active ? 'page' : undefined}
+                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
-                    ? 'bg-cobalt border-cobalt text-white shadow-[0_2px_8px_rgba(43,89,195,0.3)]'
-                    : 'bg-stone-soft/75 border-stone-border text-charcoal-ink hover:bg-[#E7E1D6]'
+                    ? 'bg-ivory border-cobalt text-cobalt shadow-[inset_0_-2px_0_0_#2B59C3]'
+                    : 'bg-putty/70 border-stone-border text-charcoal-ink hover:bg-stone-soft'
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? 'text-white' : 'text-taupe group-hover:text-charcoal-ink'
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? 'text-cobalt' : 'text-taupe group-hover:text-charcoal-ink'
                   }`}
                 />
                 <div className="leading-tight">
-                  <div className="flex items-center gap-1 text-[11.5px] font-bold whitespace-nowrap">
+                  <div className="flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
                     <span>{meta.shortLabel}</span>
                     {info.warn && (
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                          active ? 'bg-[#FFE3A6]' : 'bg-amber-warn'
-                        }`}
-                        aria-label="Needs attention"
-                      />
+                      <>
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0 bg-amber-warn"
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">Needs attention</span>
+                      </>
                     )}
                   </div>
                   <div
-                    className={`font-mono text-[9.5px] tabular-nums whitespace-nowrap ${
-                      active ? 'text-white/85' : info.warn ? 'text-[#8A5D0A] font-semibold' : 'text-taupe'
+                    className={`font-mono text-xs tabular-nums whitespace-nowrap ${
+                      active
+                        ? 'text-cobalt font-medium'
+                        : info.warn
+                        ? 'text-amber-ink font-semibold'
+                        : 'text-taupe'
                     }`}
                   >
                     {info.text}
@@ -209,36 +213,41 @@ export function AllRoomsStrip({
             return (
               <button
                 key={room.id}
-                role="listitem"
                 type="button"
                 onClick={() => onSelectCustomRoom(room.id)}
-                aria-pressed={active}
-                className={`group flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all shrink-0 cursor-pointer ${
+                aria-current={active ? 'page' : undefined}
+                className={`relative group flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
-                    ? 'bg-cobalt border-cobalt text-white shadow-[0_2px_8px_rgba(43,89,195,0.3)]'
-                    : 'bg-stone-soft/75 border-stone-border text-charcoal-ink hover:bg-[#E7E1D6]'
+                    ? 'bg-ivory border-cobalt text-cobalt shadow-[inset_0_-2px_0_0_#2B59C3]'
+                    : 'bg-putty/70 border-stone-border text-charcoal-ink hover:bg-stone-soft'
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? 'text-white' : 'text-taupe group-hover:text-charcoal-ink'
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? 'text-cobalt' : 'text-taupe group-hover:text-charcoal-ink'
                   }`}
                 />
                 <div className="leading-tight">
-                  <div className="flex items-center gap-1 text-[11.5px] font-bold whitespace-nowrap">
+                  <div className="flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
                     <span>{room.name}</span>
                     {info.warn && (
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                          active ? 'bg-[#FFE3A6]' : 'bg-amber-warn'
-                        }`}
-                        aria-label="Needs attention"
-                      />
+                      <>
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0 bg-amber-warn"
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">Needs attention</span>
+                      </>
                     )}
                   </div>
                   <div
-                    className={`font-mono text-[9.5px] tabular-nums whitespace-nowrap ${
-                      active ? 'text-white/85' : info.warn ? 'text-[#8A5D0A] font-semibold' : 'text-taupe'
+                    className={`font-mono text-xs tabular-nums whitespace-nowrap ${
+                      active
+                        ? 'text-cobalt font-medium'
+                        : info.warn
+                        ? 'text-amber-ink font-semibold'
+                        : 'text-taupe'
                     }`}
                   >
                     {info.text}
@@ -247,14 +256,14 @@ export function AllRoomsStrip({
               </button>
             );
           })}
-        </div>
+        </nav>
 
         <button
           type="button"
           onClick={onOpenAddRoom}
-          className="inline-flex items-center justify-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#343936] active:scale-[0.98] transition-all shrink-0 cursor-pointer whitespace-nowrap self-start lg:self-center"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-stone-soft border border-stone-border px-3.5 py-2 text-xs font-bold text-charcoal-ink hover:bg-[#DFD9CE] active:scale-[0.98] transition-all shrink-0 cursor-pointer whitespace-nowrap self-start lg:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
-          <Plus className="h-3.5 w-3.5 shrink-0" />
+          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Add Room</span>
         </button>
       </div>

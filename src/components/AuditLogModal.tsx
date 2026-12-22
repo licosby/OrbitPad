@@ -147,17 +147,17 @@ export function AuditLogModal({
                 >
                   HearthNote Audit Log
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-pine px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-pine px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
                   <ShieldCheck className="h-3 w-3" />
                   0 KB Cloud
                 </span>
                 {localOverride && (
-                  <span className="rounded-full bg-amber-warn px-2 py-0.5 text-[10px] font-bold text-charcoal-ink">
+                  <span className="rounded-full bg-amber-warn px-2 py-0.5 text-xs font-bold text-charcoal-ink">
                     Override Active
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[11.5px] text-[#C8C3B9]">
+              <p className="mt-1 text-xs text-[#C8C3B9]">
                 Searchable local record of device actions, safety alerts, privacy checks, and resolutions
               </p>
             </div>
@@ -173,7 +173,7 @@ export function AuditLogModal({
                   'text/csv;charset=utf-8;'
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-[11.5px] font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-xs font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               CSV
@@ -187,7 +187,7 @@ export function AuditLogModal({
                   'application/json'
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-[11.5px] font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E322F] hover:bg-[#3A403C] border border-[#434845] px-3 py-1.5 text-xs font-semibold text-[#E5DFD6] cursor-pointer transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               JSON
@@ -206,7 +206,7 @@ export function AuditLogModal({
         {/* Summary KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 px-5 py-3 bg-stone-soft/55 border-b border-stone-border/70">
           <div className="rounded-xl bg-ivory border border-stone-border px-3 py-2">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-taupe">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
               Total Logged
             </div>
             <div className="mt-0.5 text-[20px] font-bold text-charcoal-ink tabular-nums leading-tight">
@@ -220,7 +220,7 @@ export function AuditLogModal({
                 : 'bg-ivory border-stone-border'
             }`}
           >
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-taupe">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
               Active Alerts
             </div>
             <div
@@ -232,7 +232,7 @@ export function AuditLogModal({
             </div>
           </div>
           <div className="rounded-xl bg-ivory border border-stone-border px-3 py-2">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-taupe">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
               Resolved
             </div>
             <div className="mt-0.5 text-[20px] font-bold text-pine tabular-nums leading-tight">
@@ -246,7 +246,7 @@ export function AuditLogModal({
                 : 'bg-ivory border-stone-border'
             }`}
           >
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-taupe">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
               Critical Events
             </div>
             <div
@@ -327,7 +327,7 @@ export function AuditLogModal({
                     type="button"
                     onClick={() => setSeverity(opt.value)}
                     aria-pressed={active}
-                    className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-charcoal text-white'
                         : 'text-taupe hover:text-charcoal-ink'
@@ -343,7 +343,7 @@ export function AuditLogModal({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E4DFD6] border border-stone-border px-2.5 py-1 text-[11px] font-semibold text-charcoal-ink cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-stone-soft hover:bg-[#E4DFD6] border border-stone-border px-2.5 py-1 text-xs font-semibold text-charcoal-ink cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset Filters
@@ -366,7 +366,7 @@ export function AuditLogModal({
           ) : (
             <table className="w-full border-collapse text-left">
               <thead className="sticky top-0 z-10 bg-stone-soft border-b border-stone-border">
-                <tr className="font-mono text-[10px] font-semibold uppercase tracking-wider text-taupe">
+                <tr className="font-mono text-xs font-semibold uppercase tracking-wider text-taupe">
                   <th className="w-8 px-3 py-2.5" aria-label="Expand" />
                   <th className="px-3 py-2.5 whitespace-nowrap">Time</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Severity</th>
@@ -401,33 +401,33 @@ export function AuditLogModal({
                           <ChevronRight className="h-3.5 w-3.5 mt-0.5" />
                         )}
                       </td>
-                      <td className="px-3 py-3 font-mono text-[11px] font-medium text-taupe whitespace-nowrap tabular-nums">
+                      <td className="px-3 py-3 font-mono text-xs font-medium text-taupe whitespace-nowrap tabular-nums">
                         {entry.timestamp}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold capitalize text-charcoal-ink">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold capitalize text-charcoal-ink">
                           <SeverityIcon severity={entry.severity} />
                           {entry.severity}
                         </span>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap hidden sm:table-cell">
-                        <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 text-[11px] font-medium text-charcoal-ink">
+                        <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 text-xs font-medium text-charcoal-ink">
                           {entry.room}
                         </span>
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap hidden md:table-cell text-[11.5px] text-taupe">
+                      <td className="px-3 py-3 whitespace-nowrap hidden md:table-cell text-xs text-taupe">
                         {AUDIT_CATEGORY_LABELS[entry.category] ?? entry.category}
                       </td>
                       <td className="px-3 py-3 min-w-[220px]">
                         <div className="text-[12.5px] font-semibold text-charcoal-ink leading-snug">
                           {entry.message}
                         </div>
-                        <div className="mt-0.5 text-[11.5px] text-taupe leading-snug">
+                        <div className="mt-0.5 text-xs text-taupe leading-snug">
                           {entry.reason}
                         </div>
                         {expanded && (
                           <div
-                            className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-ivory border border-stone-border p-2.5 font-mono text-[10.5px] text-taupe"
+                            className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-ivory border border-stone-border p-2.5 font-mono text-xs text-taupe"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div>
@@ -459,20 +459,20 @@ export function AuditLogModal({
                           <button
                             type="button"
                             onClick={() => onDismissActivity(entry.id)}
-                            className="rounded-full bg-amber-warn hover:bg-[#C3891E] px-2.5 py-1 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+                            className="rounded-full bg-amber-warn hover:bg-[#C3891E] min-h-[44px] px-3 py-2 text-xs font-bold text-charcoal-ink cursor-pointer transition-colors"
                           >
                             Dismiss
                           </button>
                         ) : entryStatus === 'resolved' ? (
-                          <span className="inline-flex rounded-full bg-pine/12 border border-pine/30 px-2 py-0.5 text-[10.5px] font-semibold text-pine">
+                          <span className="inline-flex rounded-full bg-pine/12 border border-pine/30 px-2 py-0.5 text-xs font-semibold text-pine">
                             Resolved
                           </span>
                         ) : entryStatus === 'active-alert' ? (
-                          <span className="inline-flex rounded-full bg-red-alert/12 border border-red-alert/35 px-2 py-0.5 text-[10.5px] font-semibold text-red-alert">
+                          <span className="inline-flex rounded-full bg-red-alert/12 border border-red-alert/35 px-2 py-0.5 text-xs font-semibold text-red-alert">
                             Active Alert
                           </span>
                         ) : (
-                          <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 text-[10.5px] font-medium text-taupe">
+                          <span className="inline-flex rounded-full bg-stone-soft border border-stone-border px-2 py-0.5 text-xs font-medium text-taupe">
                             Recorded
                           </span>
                         )}
@@ -487,7 +487,7 @@ export function AuditLogModal({
 
         {/* Footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-soft/55 border-t border-stone-border px-5 py-2.5">
-          <div className="text-[11.5px] text-taupe">
+          <div className="text-xs text-taupe">
             Showing <span className="font-semibold text-charcoal-ink tabular-nums">{filtered.length}</span> of{' '}
             <span className="font-semibold text-charcoal-ink tabular-nums">{activity.length}</span> audit entries
             <span className="hidden sm:inline"> · Stored locally on-device · Click any row for metadata</span>

@@ -75,7 +75,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
 
         {/* Quick 1-Tap Templates */}
         <div className="mt-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-taupe mb-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-taupe mb-2">
             Quick Templates
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -89,7 +89,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
                 <span className="text-[12px] font-bold text-charcoal-ink leading-tight">
                   {tpl.name}
                 </span>
-                <span className="mt-0.5 text-[9.5px] text-taupe leading-snug">
+                <span className="mt-0.5 text-xs text-taupe leading-snug">
                   {tpl.hint}
                 </span>
               </button>
@@ -108,7 +108,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
           <div>
             <label
               htmlFor="custom-room-name"
-              className="block text-[11.5px] font-bold text-charcoal-ink mb-1"
+              className="block text-xs font-bold text-charcoal-ink mb-1"
             >
               Custom Room Name
             </label>
@@ -125,14 +125,14 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
               className="w-full rounded-xl bg-white border border-stone-border px-3.5 py-2 text-[13px] text-charcoal-ink placeholder:text-taupe/70 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
             />
             {error && (
-              <p className="mt-1 text-[11px] font-semibold text-red-alert" role="alert">
+              <p className="mt-1 text-xs font-semibold text-red-alert" role="alert">
                 {error}
               </p>
             )}
           </div>
 
           <div>
-            <div className="block text-[11.5px] font-bold text-charcoal-ink mb-1.5">
+            <div className="block text-xs font-bold text-charcoal-ink mb-1.5">
               Room Profile & Sensors
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -144,7 +144,7 @@ export function AddRoomModal({ open, onClose, onAddRoom }: AddRoomModalProps) {
                     type="button"
                     onClick={() => setType(opt.id)}
                     aria-pressed={active}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-charcoal text-white border-charcoal'
                         : 'bg-stone-soft text-charcoal-ink border-stone-border hover:bg-[#DFD9CE]'

@@ -27,10 +27,10 @@ export function CameraFeedArt({
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#313633] border border-[#454B47] mb-1.5">
           <CameraOff className="h-4.5 w-4.5 text-[#A9A296]" />
         </div>
-        <div className="text-[11.5px] font-bold text-white tracking-tight">
+        <div className="text-xs font-bold text-white tracking-tight">
           Camera Off
         </div>
-        <div className="font-mono text-[9.5px] text-[#A9A296]">
+        <div className="font-mono text-xs text-[#A9A296]">
           Privacy Shutter Closed
         </div>
       </div>
@@ -65,7 +65,7 @@ export function CameraFeedArt({
         <>
           <rect width="320" height="122" fill="#E6E0D4" />
           <rect y="122" width="320" height="58" fill="#C7B69B" />
-          <rect x="26" y="24" width="102" height="72" fill="#B8CEE0" stroke="#7A746B" strokeWidth="3" />
+          <rect x="26" y="24" width="102" height="72" fill="#B8CEE0" stroke="#565048" strokeWidth="3" />
           <line x1="77" y1="24" x2="77" y2="96" stroke="#FAF9F6" strokeWidth="2.5" />
           <line x1="26" y1="60" x2="128" y2="60" stroke="#FAF9F6" strokeWidth="2.5" />
           {/* Fireplace hearth */}
@@ -168,7 +168,7 @@ export function CameraFeedArt({
               <rect x="126" y="48" width="68" height="38" rx="3" fill="#2D3230" />
               <rect x="130" y="52" width="60" height="30" fill="#466E9E" />
               <rect x="156" y="86" width="8" height="4" fill="#2D3230" />
-              <rect x="220" y="24" width="66" height="50" fill="#B8CEE0" stroke="#7A746B" strokeWidth="2" />
+              <rect x="220" y="24" width="66" height="50" fill="#B8CEE0" stroke="#565048" strokeWidth="2" />
             </>
           ) : (
             <>
@@ -244,11 +244,11 @@ export function RoomCameraCard({
               <button
                 type="button"
                 onClick={onOpenRoom}
-                className={`text-left font-bold text-charcoal-ink hover:text-cobalt transition-colors truncate block cursor-pointer ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center text-left font-bold text-charcoal-ink hover:text-cobalt transition-colors truncate cursor-pointer ${
                   strip
-                    ? 'text-[11px] leading-tight pl-0.5'
+                    ? 'text-xs leading-tight pl-0.5'
                     : compact
-                    ? 'text-[12px] leading-tight'
+                    ? 'text-xs leading-tight'
                     : 'text-[15px] leading-tight'
                 }`}
               >
@@ -258,9 +258,9 @@ export function RoomCameraCard({
               <h3
                 className={`font-bold text-charcoal-ink truncate ${
                   strip
-                    ? 'text-[11px] leading-tight pl-0.5'
+                    ? 'text-xs leading-tight pl-0.5'
                     : compact
-                    ? 'text-[12px] leading-tight'
+                    ? 'text-xs leading-tight'
                     : 'text-[15px] leading-tight'
                 }`}
               >
@@ -268,7 +268,7 @@ export function RoomCameraCard({
               </h3>
             )}
             {!strip && (
-              <div className="font-mono text-[9.5px] text-taupe truncate">
+              <div className="font-mono text-xs text-taupe truncate">
                 {enabled
                   ? storageMode === 'nvr'
                     ? 'Local NVR · 0 KB cloud'
@@ -305,7 +305,7 @@ export function RoomCameraCard({
           {enabled ? (
             <span
               className={`inline-flex items-center gap-1 rounded-full bg-charcoal/80 backdrop-blur-xs font-mono font-semibold text-white ${
-                strip ? 'px-1.5 py-0.5 text-[8.5px]' : 'px-2 py-0.5 text-[9.5px]'
+                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-red-alert" />
@@ -314,7 +314,7 @@ export function RoomCameraCard({
           ) : (
             <span
               className={`inline-flex items-center gap-1 rounded-full bg-charcoal/90 border border-[#454B47] font-mono font-semibold text-[#DDD7CD] ${
-                strip ? 'px-1.5 py-0.5 text-[8.5px]' : 'px-2 py-0.5 text-[9.5px]'
+                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
               }`}
             >
               OFF
@@ -329,14 +329,14 @@ export function RoomCameraCard({
             }`}
           >
             {!strip && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-charcoal/75 backdrop-blur-xs px-2 py-0.5 font-mono text-[9px] text-white/95">
+              <span className="inline-flex items-center gap-1 rounded-full bg-charcoal/75 backdrop-blur-xs px-2 py-0.5 font-mono text-xs text-white/95">
                 <HardDrive className="h-2.5 w-2.5" />
                 {storageMode === 'nvr' ? 'NVR' : 'RAM'}
               </span>
             )}
             <span
               className={`rounded-full bg-pine/90 font-mono font-semibold text-white ${
-                strip ? 'px-1.5 py-0.5 text-[8.5px]' : 'px-2 py-0.5 text-[9px]'
+                strip ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
               }`}
             >
               {motionLabel}

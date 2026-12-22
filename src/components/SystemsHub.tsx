@@ -117,11 +117,11 @@ export function SystemsHub({
             <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
               Whole-Home Systems
             </h2>
-            <span className="rounded-full bg-sage/20 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-pine border border-sage/35">
+            <span className="rounded-full bg-sage/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-pine border border-sage/35">
               100% Local LAN
             </span>
           </div>
-          <p className="text-[11.5px] text-taupe mt-0.5">
+          <p className="text-xs text-taupe mt-0.5">
             Outlets ({totalWatts}W live), smart appliances, heated pool, Philips Hue / Govee bridges & pipe diagnostics
           </p>
         </div>
@@ -129,7 +129,7 @@ export function SystemsHub({
         <div
           role="tablist"
           aria-label="Whole-home system category"
-          className="flex flex-wrap items-center gap-1 rounded-full bg-stone-soft p-1 border border-stone-border"
+          className="flex flex-wrap items-center gap-2 rounded-2xl bg-stone-soft p-1.5 border border-stone-border"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -143,23 +143,28 @@ export function SystemsHub({
                 type="button"
                 aria-selected={active}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                   active
                     ? 'bg-charcoal text-white shadow-xs'
-                    : 'text-taupe hover:text-charcoal-ink'
+                    : 'text-taupe hover:text-charcoal-ink hover:bg-ivory/70'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
                 {showDot && (
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      pipeHealth.worstRisk === 'Risk'
-                        ? 'bg-red-alert'
-                        : 'bg-amber-warn'
-                    }`}
-                    aria-label={pipeHealth.worstRisk === 'Risk' ? 'Pipe clog risk' : 'Pipe watch alert'}
-                  />
+                  <>
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        pipeHealth.worstRisk === 'Risk'
+                          ? 'bg-red-alert'
+                          : 'bg-amber-warn'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">
+                      {pipeHealth.worstRisk === 'Risk' ? 'Pipe clog risk' : 'Pipe watch alert'}
+                    </span>
+                  </>
                 )}
               </button>
             );
@@ -171,7 +176,7 @@ export function SystemsHub({
       {activeTab === 'outlets' && (
         <div role="tabpanel" aria-label="Power Outlets">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span className="font-mono text-[11.5px] font-medium text-taupe tabular-nums">
+            <span className="font-mono text-xs font-medium text-taupe tabular-nums">
               Active load: {totalWatts}W across {visibleOutlets.filter((o) => o.on).length}/{visibleOutlets.length} outlets
               {selectedRoom !== 'All Home' && filteredOutlets.length > 0
                 ? ` (${selectedRoom})`
@@ -180,7 +185,7 @@ export function SystemsHub({
             <button
               type="button"
               onClick={onCutNonEssentialOutlets}
-              className="rounded-full bg-stone-soft hover:bg-[#DFD9CE] border border-stone-border px-3 py-1 text-[11.5px] font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-stone-soft hover:bg-[#DFD9CE] border border-stone-border px-3.5 py-2 text-xs font-semibold text-charcoal-ink transition-colors cursor-pointer whitespace-nowrap"
             >
               Cut Non-Essential
             </button>
@@ -196,7 +201,7 @@ export function SystemsHub({
                   <div className="text-[12.5px] font-bold text-charcoal-ink truncate">
                     {outlet.name}
                   </div>
-                  <div className="font-mono text-[10.5px] text-taupe tabular-nums">
+                  <div className="font-mono text-xs text-taupe tabular-nums">
                     {outlet.room} · {outlet.on ? `${outlet.watts}W` : 'Off'}
                     {outlet.essential ? ' · Protected' : ''}
                   </div>
@@ -226,7 +231,7 @@ export function SystemsHub({
                   <div className="text-[12.5px] font-bold text-charcoal-ink truncate">
                     {app.name}
                   </div>
-                  <div className="font-mono text-[10.5px] text-taupe truncate tabular-nums">
+                  <div className="font-mono text-xs text-taupe truncate tabular-nums">
                     {app.room} · {app.on ? `Active (${app.powerWatts}W)` : app.statusText}
                   </div>
                 </div>
@@ -256,7 +261,7 @@ export function SystemsHub({
                 <div className="text-[13px] font-bold text-charcoal-ink">
                   Pool Heater Target
                 </div>
-                <div className="font-mono text-[10.5px] text-taupe tabular-nums">
+                <div className="font-mono text-xs text-taupe tabular-nums">
                   Current {pool.currentTempF}°F · Safe {POOL_MIN}°F–{POOL_MAX}°F
                 </div>
               </div>
@@ -299,7 +304,7 @@ export function SystemsHub({
             {pool.warningMessage && (
               <div
                 role="alert"
-                className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-amber-warn/20 border border-amber-warn/45 px-2.5 py-1 text-[11px] font-semibold text-[#8A5D0A]"
+                className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-amber-warn/20 border border-amber-warn/45 px-2.5 py-1 text-xs font-semibold text-[#7A4F04]"
               >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-warn" />
                 <span>{pool.warningMessage}</span>
@@ -314,7 +319,7 @@ export function SystemsHub({
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
                   Circulation Pump
                 </div>
-                <div className="font-mono text-[10.5px] text-taupe">
+                <div className="font-mono text-xs text-taupe">
                   {pool.pumpOn ? 'Running · 640W low speed' : 'Idle'}
                 </div>
               </div>
@@ -337,7 +342,7 @@ export function SystemsHub({
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
                   Spa Hydro Jets
                 </div>
-                <div className="font-mono text-[10.5px] text-taupe">
+                <div className="font-mono text-xs text-taupe">
                   {pool.spaJetsOn ? 'Active · 30m auto-off' : 'Standby'}
                 </div>
               </div>
@@ -360,7 +365,7 @@ export function SystemsHub({
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
                   Safety Cover Lock
                 </div>
-                <div className="font-mono text-[10.5px] text-taupe">
+                <div className="font-mono text-xs text-taupe">
                   {pool.coverLocked ? 'Latched & sealed' : 'Retracted'}
                 </div>
               </div>
@@ -386,7 +391,7 @@ export function SystemsHub({
                 <div className="text-[12.5px] font-bold text-charcoal-ink">
                   Chemistry & LEDs
                 </div>
-                <div className="font-mono text-[10.5px] text-pine font-semibold tabular-nums">
+                <div className="font-mono text-xs text-pine font-semibold tabular-nums">
                   pH {pool.phLevel.toFixed(1)} · Chlorine {pool.chlorinePpm.toFixed(1)} ppm
                 </div>
               </div>
@@ -445,10 +450,10 @@ export function SystemsHub({
                   <Sparkles className="h-4 w-4 text-cobalt" />
                   <span>Philips Hue</span>
                 </div>
-                <div className="mt-1 font-mono text-[10.5px] text-pine">
+                <div className="mt-1 font-mono text-xs text-pine">
                   Local REST Bridge · 0 KB Cloud
                 </div>
-                <div className="mt-1 text-[11px] text-taupe">
+                <div className="mt-1 text-xs text-taupe">
                   {bridges.hueZonesActive} rooms · 192.168.1.24
                 </div>
               </div>
@@ -469,10 +474,10 @@ export function SystemsHub({
                   <Lightbulb className="h-4 w-4 text-amber-warn" />
                   <span>Govee LAN Strips</span>
                 </div>
-                <div className="mt-1 font-mono text-[10.5px] text-pine">
+                <div className="mt-1 font-mono text-xs text-pine">
                   Direct UDP 4003 · No Account
                 </div>
-                <div className="mt-1 text-[11px] text-taupe">
+                <div className="mt-1 text-xs text-taupe">
                   {bridges.goveeZonesActive} RGBIC strips synced locally
                 </div>
               </div>
@@ -508,7 +513,7 @@ export function SystemsHub({
                     key={sw.preset}
                     type="button"
                     onClick={() => onSelectBridgePreset(sw.preset, sw.hex)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer border ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer border ${
                       active
                         ? 'bg-charcoal text-white border-charcoal'
                         : 'bg-ivory text-charcoal-ink border-stone-border hover:bg-white'
@@ -531,7 +536,7 @@ export function SystemsHub({
       {activeTab === 'water' && (
         <div role="tabpanel" aria-label="Water Pressure and Pipe Clog Diagnostics">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
               <span className="rounded-full bg-cobalt/12 border border-cobalt/30 px-2.5 py-0.5 font-semibold text-cobalt">
                 {water.pressurePsi} PSI Main Line
               </span>
@@ -543,7 +548,7 @@ export function SystemsHub({
                   pipeHealth.worstRisk === 'Risk'
                     ? 'bg-red-alert/15 text-red-alert border border-red-alert/35'
                     : pipeHealth.worstRisk === 'Watch'
-                    ? 'bg-amber-warn/20 text-[#8A5D0A] border border-amber-warn/40'
+                    ? 'bg-amber-warn/20 text-[#7A4F04] border border-amber-warn/40'
                     : 'bg-sage/20 text-pine border border-sage/35'
                 }`}
               >
@@ -559,7 +564,7 @@ export function SystemsHub({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-charcoal-ink">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-ink">
                 <ShieldCheck className="h-3.5 w-3.5 text-pine" />
                 <span>Auto-Shutoff</span>
                 <ToggleSwitch
@@ -570,7 +575,7 @@ export function SystemsHub({
                   activeColor="pine"
                 />
               </div>
-              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-charcoal-ink pl-2 border-l border-stone-border">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-ink pl-2 border-l border-stone-border">
                 <span>Main Valve</span>
                 <ToggleSwitch
                   size="sm"
@@ -587,10 +592,10 @@ export function SystemsHub({
                     ? onClearPipeDiagnostics
                     : onSimulatePipeClog
                 }
-                className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   pipeHealth.riskCount > 0
                     ? 'bg-pine text-white hover:brightness-105'
-                    : 'bg-amber-warn/20 border border-amber-warn/50 text-[#8A5D0A] hover:bg-amber-warn/30'
+                    : 'bg-amber-warn/20 border border-amber-warn/50 text-[#7A4F04] hover:bg-amber-warn/30'
                 }`}
               >
                 {pipeHealth.riskCount > 0 ? 'Clear Clog Alert' : 'Test Clog Risk'}
@@ -610,7 +615,7 @@ export function SystemsHub({
                 branch.risk === 'Risk'
                   ? 'bg-red-alert/15 text-red-alert'
                   : branch.risk === 'Watch'
-                  ? 'bg-amber-warn/20 text-[#8A5D0A]'
+                  ? 'bg-amber-warn/20 text-[#7A4F04]'
                   : 'bg-sage/20 text-pine';
 
               return (
@@ -623,7 +628,7 @@ export function SystemsHub({
                       {branch.label}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold shrink-0 ${badgeColor}`}
+                      className={`rounded-full px-2 py-0.5 font-mono text-xs font-bold shrink-0 ${badgeColor}`}
                     >
                       {branch.risk}
                     </span>
@@ -635,11 +640,11 @@ export function SystemsHub({
                         style={{ width: `${branch.flowPct}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[10.5px] font-semibold text-charcoal-ink tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-charcoal-ink tabular-nums">
                       {branch.flowPct}%
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[10.5px] text-taupe leading-snug">
+                  <p className="mt-1.5 text-xs text-taupe leading-snug">
                     {branch.note}
                   </p>
                 </div>

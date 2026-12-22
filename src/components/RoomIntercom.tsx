@@ -94,12 +94,12 @@ export function RoomIntercom({
             <h3 className="text-[16px] font-bold tracking-tight text-charcoal-ink leading-tight">
               Room Intercom
             </h3>
-            <p className="text-[11.5px] text-taupe mt-0.5">
+            <p className="text-xs text-taupe mt-0.5">
               Old-School Wall-to-Wall Intercom
             </p>
           </div>
           {talking && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-cobalt/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-cobalt whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-cobalt/12 px-2 py-0.5 font-mono text-xs font-semibold text-cobalt whitespace-nowrap">
               <Radio className="h-3 w-3" />
               TX LIVE
             </span>
@@ -153,7 +153,7 @@ export function RoomIntercom({
                   onClick={() => onSelectTarget(room)}
                   aria-pressed={active}
                   disabled={micMute}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                     active
                       ? 'bg-cobalt text-white shadow-xs'
                       : 'bg-stone-soft text-charcoal-ink hover:bg-[#E0DAD0]'
@@ -210,7 +210,7 @@ export function RoomIntercom({
         </button>
 
         <span
-          className="rounded-full bg-stone-soft border border-stone-border px-2.5 py-1.5 font-mono text-[10px] font-medium text-charcoal-ink whitespace-nowrap"
+          className="rounded-full bg-stone-soft border border-stone-border px-2.5 py-1.5 font-mono text-xs font-medium text-charcoal-ink whitespace-nowrap"
           title={lastPageAt ? `Last paged at ${lastPageAt}` : 'No external audio servers'}
         >
           Local Audio Only

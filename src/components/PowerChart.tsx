@@ -2,29 +2,26 @@ import { useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import type { PowerRange } from '../types/hestia';
 import { getPowerSummary } from '../utils/hestiaEngine';
-import { ToggleSwitch } from './ToggleSwitch';
 
 interface PowerChartProps {
   range: PowerRange;
   onChangeRange: (range: PowerRange) => void;
   ispOutage: boolean;
-  onToggleIspOutage: (active: boolean) => void;
 }
 
 export function PowerChart({
   range,
   onChangeRange,
   ispOutage,
-  onToggleIspOutage,
 }: PowerChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const { points, savedPct, total, unitLabel } = getPowerSummary(range);
 
   const width = 420;
   const height = 112;
-  const padX = 12;
+  const padX = 16;
   const padTop = 14;
-  const padBottom = 18;
+  const padBottom = 22;
   const maxVal = Math.max(...points.map((p) => p.kwh)) * 1.12;
   const minVal = Math.min(...points.map((p) => p.kwh)) * 0.55;
 
@@ -66,7 +63,7 @@ export function PowerChart({
           <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
             Power Consumption (kWh)
           </h2>
-          <p className="font-mono text-[11px] text-taupe tabular-nums">
+          <p className="font-mono text-xs text-taupe tabular-nums">
             {total} {unitLabel} · 100% locally metered
           </p>
         </div>
@@ -75,13 +72,13 @@ export function PowerChart({
         <div
           role="group"
           aria-label="Power chart range"
-          className="inline-flex items-center rounded-full bg-stone-soft p-1 border border-stone-border shrink-0"
+          className="inline-flex items-center gap-2 rounded-2xl bg-stone-soft p-1 border border-stone-border shrink-0"
         >
           <button
             type="button"
             onClick={() => onChangeRange('week')}
             aria-pressed={range === 'week'}
-            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               range === 'week'
                 ? 'bg-ivory text-charcoal-ink shadow-xs'
                 : 'text-taupe hover:text-charcoal-ink'
@@ -93,7 +90,7 @@ export function PowerChart({
             type="button"
             onClick={() => onChangeRange('year')}
             aria-pressed={range === 'year'}
-            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               range === 'year'
                 ? 'bg-ivory text-charcoal-ink shadow-xs'
                 : 'text-taupe hover:text-charcoal-ink'
@@ -114,7 +111,7 @@ export function PowerChart({
             <WifiOff className="h-4 w-4 text-amber-warn shrink-0" />
             <span>OFFLINE • 100% LOCAL UPTIME</span>
           </div>
-          <span className="text-[11px] text-[#CFC9BE] hidden sm:inline">
+          <span className="text-xs text-[#CFC9BE] hidden sm:inline">
             Controls, intercom & AI active
           </span>
         </div>
@@ -196,9 +193,9 @@ export function PowerChart({
                   x={c.x}
                   y={height - 3}
                   textAnchor="middle"
-                  fill={hoverIndex === i ? '#1F2421' : '#7A746B'}
+                  fill={hoverIndex === i ? '#1F2421' : '#565048'}
                   fontFamily="JetBrains Mono, monospace"
-                  fontSize="9.5"
+                  fontSize="12"
                   fontWeight={hoverIndex === i ? '600' : '400'}
                 >
                   {c.pt.label}
@@ -209,7 +206,7 @@ export function PowerChart({
 
           {hovered && (
             <div
-              className="pointer-events-none absolute top-0 rounded-lg bg-charcoal px-2.5 py-1 font-mono text-[11px] font-semibold text-white shadow-md tabular-nums"
+              className="pointer-events-none absolute top-0 rounded-lg bg-charcoal px-2.5 py-1 font-mono text-xs font-semibold text-white shadow-md tabular-nums"
               style={{
                 left: `min(calc(${(hovered.x / width) * 100}% - 28px), calc(100% - 88px))`,
               }}
@@ -219,26 +216,13 @@ export function PowerChart({
           )}
         </div>
 
-        {/* Right KPI + ISP Outage Toggle */}
-        <div className="flex sm:w-[172px] shrink-0 flex-row sm:flex-col items-center sm:items-end justify-between gap-3">
-          <div className="rounded-xl bg-[#E3EAE0] border border-sage/35 px-4 py-2 text-center w-full sm:w-auto min-w-[126px]">
+        {/* Right KPI */}
+        <div className="flex sm:w-[148px] shrink-0 flex-row sm:flex-col items-center sm:items-end justify-end sm:justify-center gap-3">
+          <div className="rounded-xl bg-[#E3EAE0] border border-sage/35 px-4 py-2.5 text-center w-full sm:w-auto min-w-[126px]">
             <div className="text-[22px] font-bold tracking-tight text-pine font-mono tabular-nums leading-tight">
               +{savedPct}%
             </div>
             <div className="text-[12px] font-semibold text-pine/90">Saved</div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="text-[11.5px] font-semibold text-charcoal-ink whitespace-nowrap">
-              Simulate ISP Outage
-            </span>
-            <ToggleSwitch
-              size="sm"
-              checked={ispOutage}
-              onChange={onToggleIspOutage}
-              label="Simulate ISP Outage"
-              activeColor="charcoal"
-            />
           </div>
         </div>
       </div>

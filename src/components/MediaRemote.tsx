@@ -109,7 +109,7 @@ export function MediaRemote({
                 type="button"
                 onClick={() => onSelectDevice(dev)}
                 aria-pressed={active}
-                className={`rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-cobalt text-white shadow-xs'
                     : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
@@ -130,7 +130,7 @@ export function MediaRemote({
                 type="button"
                 onClick={() => onSelectSource(src)}
                 aria-pressed={active}
-                className={`rounded-full px-2.5 py-1 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`rounded-full px-2.5 py-1 font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                   active
                     ? 'bg-charcoal text-white border-charcoal'
                     : 'bg-ivory text-taupe border-stone-border hover:text-charcoal-ink'
@@ -150,7 +150,7 @@ export function MediaRemote({
             <div className="text-[12.5px] font-bold text-charcoal-ink truncate">
               {power ? track.title : `${activeDevice} in Standby`}
             </div>
-            <div className="font-mono text-[10.5px] text-taupe truncate">
+            <div className="font-mono text-xs text-taupe truncate">
               {power ? `${track.subtitle} · ${profile} EQ` : 'Press Power or Play to resume local playback'}
             </div>
           </div>
@@ -163,7 +163,7 @@ export function MediaRemote({
                 type="button"
                 onClick={() => onSelectProfile(p)}
                 aria-pressed={profile === p}
-                className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-colors cursor-pointer ${
                   profile === p
                     ? 'bg-cobalt/15 text-cobalt'
                     : 'text-taupe hover:text-charcoal-ink'
@@ -176,7 +176,7 @@ export function MediaRemote({
         </div>
 
         <div className="mt-2 flex items-center gap-2.5">
-          <span className="font-mono text-[10px] text-taupe tabular-nums">
+          <span className="font-mono text-xs text-taupe tabular-nums">
             {formatSeconds(track.elapsedSec)}
           </span>
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-border">
@@ -185,7 +185,7 @@ export function MediaRemote({
               style={{ width: power ? `${progressPct}%` : '0%' }}
             />
           </div>
-          <span className="font-mono text-[10px] text-taupe tabular-nums">
+          <span className="font-mono text-xs text-taupe tabular-nums">
             {formatSeconds(track.durationSec)}
           </span>
         </div>
@@ -235,7 +235,7 @@ export function MediaRemote({
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
             className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               muted
-                ? 'bg-amber-warn/20 border-amber-warn text-[#8A5D0A]'
+                ? 'bg-amber-warn/20 border-amber-warn text-[#7A4F04]'
                 : 'bg-stone-soft border-stone-border text-charcoal-ink hover:bg-[#DFD9CE]'
             }`}
           >
@@ -264,7 +264,7 @@ export function MediaRemote({
             className="orbit-slider"
             style={volStyle}
           />
-          <span className="w-9 text-right font-mono text-[11.5px] font-semibold text-charcoal-ink tabular-nums">
+          <span className="w-9 text-right font-mono text-xs font-semibold text-charcoal-ink tabular-nums">
             {displayVol}%
           </span>
         </div>

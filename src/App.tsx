@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ShieldCheck, WifiOff } from 'lucide-react';
 import { AddRoomModal } from './components/AddRoomModal';
 import { AllRoomsStrip } from './components/AllRoomsStrip';
 import { AuditLogModal } from './components/AuditLogModal';
@@ -14,6 +15,7 @@ import { RoomHeader } from './components/RoomHeader';
 import { SystemCameraWall } from './components/SystemCameraWall';
 import { SystemsHub } from './components/SystemsHub';
 import { TopNav } from './components/TopNav';
+import { TrustFooter } from './components/TrustFooter';
 import type {
   ActivityEntry,
   BathroomUnitState,
@@ -1253,11 +1255,32 @@ export default function App() {
     [appendLog]
   );
 
+  const handleToggleFrontDoorLock = useCallback(
+    (locked: boolean) => {
+      setState((prev) => ({
+        ...prev,
+        safety: {
+          ...prev.safety,
+          frontDoorLocked: locked,
+          fireRuleTriggered: locked ? false : prev.safety.fireRuleTriggered,
+        },
+      }));
+      appendLog(
+        locked ? 'Front Door locked' : 'Front Door unlocked',
+        'Manual deadbolt actuation confirmed by magnetic latch sensor.',
+        locked ? 'success' : 'warning',
+        'safety',
+        'All Home'
+      );
+    },
+    [appendLog]
+  );
+
   const systemCameras = buildSystemCameras(state);
 
   return (
-    <div className="min-h-screen w-full bg-putty text-charcoal-ink">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24">
+    <div className="min-h-screen w-full overflow-x-clip bg-putty text-charcoal-ink">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2.5 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24 min-w-0">
         {/* 1. Top Pill Navigation Bar */}
         <TopNav
           selectedRoom={state.selectedRoom}
@@ -1317,6 +1340,9 @@ export default function App() {
             });
           }}
           ispOutage={state.ispOutage}
+          frontDoorLocked={state.safety.frontDoorLocked}
+          fireRuleTriggered={state.safety.fireRuleTriggered}
+          onToggleFrontDoorLock={handleToggleFrontDoorLock}
           activity={activity}
           onDismissActivity={handleDismissActivity}
           onOpenAuditLog={() => setAuditLogOpen(true)}
@@ -1713,20 +1739,6 @@ export default function App() {
                     setState((prev) => ({ ...prev, powerRange }))
                   }
                   ispOutage={state.ispOutage}
-                  onToggleIspOutage={(active) => {
-                    setState((prev) => ({ ...prev, ispOutage: active }));
-                    appendLog(
-                      active
-                        ? 'ISP outage simulated — 100% local uptime'
-                        : 'ISP connection restored',
-                      active
-                        ? 'WAN unplugged: controls, intercom, and local AI remain fully operational.'
-                        : 'Air-gap firewall still blocking all cloud egress (0 KB).',
-                      active ? 'warning' : 'success',
-                      'network',
-                      'All Home'
-                    );
-                  }}
                 />
               </>
             ) : state.selectedRoom === 'Livingroom' ? (
@@ -2361,19 +2373,6 @@ export default function App() {
                 'lighting'
               );
             }}
-            onToggleFrontDoorLock={(locked) => {
-              setState((prev) => ({
-                ...prev,
-                safety: { ...prev.safety, frontDoorLocked: locked },
-              }));
-              appendLog(
-                locked ? 'Front Door locked' : 'Front Door unlocked',
-                'Manual deadbolt actuation confirmed by magnetic latch sensor.',
-                locked ? 'success' : 'warning',
-                'safety',
-                'All Home'
-              );
-            }}
             onToggleWaterMain={(open) => {
               setState((prev) => ({
                 ...prev,
@@ -2732,7 +2731,7 @@ export default function App() {
           )}
         </main>
 
-        {/* 5. Docked Bottom Bar — Hugging Face Local Command Bar */}
+        {/* 5. Docked Local Command Bar */}
         <LocalCommandBar
           onSubmitCommand={handleSubmitCommand}
           lastResult={lastCommandResult}
@@ -2740,6 +2739,53 @@ export default function App() {
           modelStatus={modelStatus}
           onLoadModels={handleLoadModels}
         />
+
+        {/* 6. Quiet Bottom Outage Simulation Control */}
+        <section
+          aria-label="Offline simulation controls"
+          className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-stone-soft/80 border border-stone-border px-4 py-3"
+        >
+          <div className="min-w-0">
+            <div className="text-[13px] font-semibold text-charcoal-ink">
+              Offline Outage Simulation
+            </div>
+            <p className="text-xs text-taupe">
+              Disconnects simulated internet to confirm all room controls keep working locally.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !state.ispOutage;
+              setState((prev) => ({ ...prev, ispOutage: next }));
+              appendLog(
+                next ? 'ISP outage simulation started' : 'ISP outage simulation ended',
+                next
+                  ? 'External internet disconnected; all room controls, intercom, and local cameras remain active.'
+                  : 'Normal local console readout restored.',
+                next ? 'warning' : 'success',
+                'network',
+                'All Home'
+              );
+            }}
+            aria-pressed={state.ispOutage}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+              state.ispOutage
+                ? 'bg-amber-warn border-[#C68B1B] text-charcoal-ink hover:bg-[#C68B1B]'
+                : 'bg-ivory border-stone-border text-charcoal-ink hover:bg-white'
+            }`}
+          >
+            {state.ispOutage ? (
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>{state.ispOutage ? 'End Outage Test' : 'Simulate ISP Outage'}</span>
+          </button>
+        </section>
+
+        {/* 7. Trust Footer with Legal & Contact Modals */}
+        <TrustFooter />
 
         <AddRoomModal
           open={addRoomOpen}
