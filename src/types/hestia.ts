@@ -169,7 +169,6 @@ export interface WaterDiagnosticsState {
 }
 
 export interface HomeState {
-  nodeName: string;
   selectedRoom: RoomId;
   activeCustomRoomId: string | null;
   customRooms: CustomRoom[];
@@ -273,8 +272,17 @@ export interface HomeState {
       rangeHoodLevel: 'Off' | 'Low' | 'High';
       dishwasherRunning: boolean;
       underCabinetLight: boolean;
+      smallAppliances: SmallAppliance[];
     };
   };
+}
+
+export interface SmallAppliance {
+  id: string;
+  name: string;
+  mode: string;
+  watts: number;
+  on: boolean;
 }
 
 export interface BedroomUnitState {

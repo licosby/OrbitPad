@@ -11,7 +11,6 @@ import {
   Unlock,
 } from 'lucide-react';
 import type {
-  FireplaceLevel,
   HomeState,
   IntercomRoom,
   LightingScene,
@@ -25,8 +24,8 @@ import {
   getShutterPresetLabel,
   isDeviceInRoom,
 } from '../utils/hestiaEngine';
-import { FireplaceCard } from './FireplaceCard';
 import { RoomIntercom } from './RoomIntercom';
+import { SmallAppliancesCard } from './SmallAppliancesCard';
 import { ToggleSwitch } from './ToggleSwitch';
 
 interface DeviceGridProps {
@@ -36,9 +35,6 @@ interface DeviceGridProps {
   onToggleShuttersEnabled: (enabled: boolean) => void;
   onStepClimate: (nextTemp: number) => void;
   onToggleClimateAuto: (enabled: boolean) => void;
-  onToggleFireplaceEnabled: (enabled: boolean) => void;
-  onSelectFireplaceLevel: (level: FireplaceLevel) => void;
-  onToggleFireplaceChildLock: (locked: boolean) => void;
   onToggleFridgeEco: (enabled: boolean) => void;
   onToggleFridgeControl: (enabled: boolean) => void;
   onToggleFridgeDoorAjar: () => void;
@@ -54,6 +50,8 @@ interface DeviceGridProps {
   onToggleWaterMain: (open: boolean) => void;
   onTriggerFireRule: () => void;
   onResetFireRule: () => void;
+  onToggleSmallAppliance: (id: string, nextOn: boolean) => void;
+  onSmallAppliancesAllOff: () => void;
 }
 
 export function DeviceGrid({
@@ -63,9 +61,6 @@ export function DeviceGrid({
   onToggleShuttersEnabled,
   onStepClimate,
   onToggleClimateAuto,
-  onToggleFireplaceEnabled,
-  onSelectFireplaceLevel,
-  onToggleFireplaceChildLock,
   onToggleFridgeEco,
   onToggleFridgeControl,
   onToggleFridgeDoorAjar,
@@ -81,6 +76,8 @@ export function DeviceGrid({
   onToggleWaterMain,
   onTriggerFireRule,
   onResetFireRule,
+  onToggleSmallAppliance,
+  onSmallAppliancesAllOff,
 }: DeviceGridProps) {
   const isAll = selectedRoom === 'All Home';
   const match = (_id: Parameters<typeof isDeviceInRoom>[0]) => ({
@@ -198,24 +195,177 @@ export function DeviceGrid({
         : 'xl:grid-cols-2'
       : 'xl:grid-cols-1';
 
-  const showLighting = show('lighting') && selectedRoom !== 'Library';
+  const isBedroomView =
+    selectedRoom === 'Bedroom' ||
+    selectedRoom === 'Bedroom 2' ||
+    selectedRoom === 'Bedroom 3';
+  const isKitchenView = selectedRoom === 'Kitchen';
+  const showLighting = show('lighting');
   const showSafety = show('safety');
-  const showFireplace = show('fireplace');
-  const secondaryCount = [showLighting, showSafety, showFireplace].filter(Boolean).length;
-  const secondaryGridCols =
-    secondaryCount === 3
-      ? 'xl:grid-cols-3 lg:grid-cols-2'
-      : secondaryCount === 2
-      ? 'lg:grid-cols-2'
-      : 'lg:grid-cols-1';
+  const secondaryCount = [showLighting, showSafety].filter(Boolean).length;
   const activeBurners = state.stoveBurners.filter((b) => b.level !== 'Off');
   const pipeHealth = computePipeHealthSummary(state.water.branches);
 
+  const sceneLabel = (scene: LightingScene): string =>
+    scene === 'Cooking'
+      ? selectedRoom === 'Kitchen' || selectedRoom === 'All Home'
+        ? 'Cooking'
+        : 'Bright'
+      : scene;
+
+  const isBathroomSingleRow = selectedRoom === 'Bathroom';
+  const showPrimaryRow = visiblePrimaryCount > 0 && !isBathroomSingleRow;
+  const showBathroomCombinedRow = isBathroomSingleRow;
+
+  const isLivingroomView = selectedRoom === 'Livingroom';
+  const isLibraryView = selectedRoom === 'Library';
+  const isTopLightingRowView =
+    isLivingroomView || isBedroomView || isLibraryView || isKitchenView;
+  const singleLineRoomCols =
+    'md:grid-cols-[minmax(210px,0.8fr)_minmax(210px,0.95fr)_minmax(0,1.25fr)]';
+
+  const lightingCard = (
+    <article
+      aria-label="Lighting and Scenes"
+      className="flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 transition-all duration-200 sm:flex-row sm:items-center"
+    >
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+              activeLighting.enabled
+                ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                : 'bg-stone-soft border-stone-border text-taupe'
+            }`}
+          >
+            <Lightbulb className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight whitespace-nowrap">
+                {selectedRoom === 'All Home' ? 'Lighting' : `${selectedRoom} Lighting`}
+              </h3>
+              {(state.lightingBridges.hueEnabled || state.lightingBridges.goveeEnabled) && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-charcoal-ink whitespace-nowrap"
+                  title="Synced via local Philips Hue Bridge & Govee LAN UDP"
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: state.lightingBridges.accentHex }}
+                    aria-hidden="true"
+                  />
+                  {[
+                    state.lightingBridges.hueEnabled ? 'Hue' : null,
+                    state.lightingBridges.goveeEnabled ? 'Govee' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+            </div>
+            <div className="font-mono text-[11.5px] text-taupe tabular-nums">
+              {activeLighting.enabled
+                ? `${activeLighting.brightness}% · ${sceneLabel(activeLighting.scene)}`
+                : 'Off'}
+            </div>
+          </div>
+        </div>
+
+        {secondaryCount === 3 && (
+          <ToggleSwitch
+            size="sm"
+            checked={activeLighting.enabled}
+            onChange={onToggleLighting}
+            label="Toggle room lighting"
+            activeColor="charcoal"
+          />
+        )}
+      </div>
+
+      <div className={secondaryCount === 3 ? 'w-full' : 'flex-1 min-w-[120px]'}>
+        <label htmlFor="lighting-slider" className="sr-only">
+          Lighting brightness percentage
+        </label>
+        <input
+          id="lighting-slider"
+          type="range"
+          min={0}
+          max={100}
+          value={activeLighting.brightness}
+          disabled={!activeLighting.enabled}
+          onChange={(e) => onSetLightingBrightness(Number(e.target.value))}
+          className="orbit-slider"
+          style={lightStyle}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
+          const active = activeLighting.enabled && activeLighting.scene === scene;
+          return (
+            <button
+              key={scene}
+              type="button"
+              onClick={() => onSelectLightingScene(scene)}
+              aria-pressed={active}
+              className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-cobalt text-white'
+                  : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+              }`}
+            >
+              {sceneLabel(scene)}
+            </button>
+          );
+        })}
+        {secondaryCount !== 3 && (
+          <div className="ml-1 pl-2 border-l border-stone-border">
+            <ToggleSwitch
+              size="sm"
+              checked={activeLighting.enabled}
+              onChange={onToggleLighting}
+              label="Toggle room lighting"
+              activeColor="charcoal"
+            />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+
   return (
     <div className="flex flex-col gap-2.5">
-      {/* Primary Universal Device Row (filtered to selected room) */}
-      {visiblePrimaryCount > 0 && (
-      <div className={`grid grid-cols-1 gap-2.5 md:grid-cols-2 ${primaryGridCols} items-stretch`}>
+      {/* Livingroom / Bedrooms / Library / Kitchen: full-width Lighting line ABOVE primary device row */}
+      {isTopLightingRowView && showLighting && lightingCard}
+
+      {/* Kitchen: Small Appliances (replacing Fridge slot) + Room Intercom */}
+      {isKitchenView ? (
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-stretch">
+          <SmallAppliancesCard
+            items={state.roomExtras.kitchen.smallAppliances}
+            onToggleItem={onToggleSmallAppliance}
+            onAllOff={onSmallAppliancesAllOff}
+          />
+          <RoomIntercom
+            target={state.intercom.target}
+            targets={intercomTargets}
+            onSelectTarget={onSelectIntercomTarget}
+            micMute={state.micMute}
+            lastPageAt={state.intercom.lastPageAt}
+            onCompletePage={onCompleteIntercomPage}
+            highlighted={match('intercom').highlighted}
+            dimmed={match('intercom').dimmed}
+          />
+        </div>
+      ) : showPrimaryRow && (
+      <div
+        className={`grid grid-cols-1 gap-2.5 ${
+          isLivingroomView || isBedroomView || isLibraryView
+            ? singleLineRoomCols
+            : `md:grid-cols-2 ${primaryGridCols}`
+        } items-stretch`}
+      >
         {/* 1. Window Shutters */}
         {show('shutters') && (
         <article
@@ -630,59 +780,90 @@ export function DeviceGrid({
       </div>
       )}
 
-      {/* Secondary Row: Lighting (Hue & Govee) + Locks & Water Pressure + Fireplace */}
-      {secondaryCount > 0 && (
-      <div className={`grid grid-cols-1 gap-3 ${secondaryGridCols}`}>
-        {/* Lighting & Scenes Card */}
-        {showLighting && (
-        <article
-          aria-label="Lighting and Scenes"
-          className={`flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
-            secondaryCount === 3 ? '' : 'sm:flex-row sm:items-center'
-          } border-stone-border`}
-        >
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                  activeLighting.enabled
-                    ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
-                    : 'bg-stone-soft border-stone-border text-taupe'
-                }`}
-              >
-                <Lightbulb className="h-4.5 w-4.5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight whitespace-nowrap">
-                    {selectedRoom === 'All Home' ? 'Lighting' : `${selectedRoom} Lighting`}
-                  </h3>
-                  {(state.lightingBridges.hueEnabled || state.lightingBridges.goveeEnabled) && (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-charcoal-ink whitespace-nowrap"
-                      title="Synced via local Philips Hue Bridge & Govee LAN UDP"
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: state.lightingBridges.accentHex }}
-                        aria-hidden="true"
-                      />
-                      {[
-                        state.lightingBridges.hueEnabled ? 'Hue' : null,
-                        state.lightingBridges.goveeEnabled ? 'Govee' : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  )}
-                </div>
-                <div className="font-mono text-[11.5px] text-taupe tabular-nums">
-                  {activeLighting.enabled ? `${activeLighting.brightness}% · ${activeLighting.scene}` : 'Off'}
-                </div>
-              </div>
+      {/* Secondary Row: Lighting (Hue & Govee) + Locks & Water Pressure + Fireplace (or unified 3-col row on Bathroom) */}
+      {showBathroomCombinedRow ? (
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-3 items-stretch">
+          {/* Bathroom Climate */}
+          <article
+            aria-label="Climate HVAC"
+            className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[15px] font-bold tracking-tight text-charcoal-ink">
+                Climate / HVAC
+              </h3>
+              <span className="font-mono text-[10.5px] text-taupe tabular-nums">
+                Now {state.climate.currentTemp}°F
+              </span>
             </div>
 
-            {secondaryCount === 3 && (
+            <div className="my-2 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => onStepClimate(state.climate.targetTemp - 1)}
+                aria-label="Decrease target temperature by 1 degree"
+                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] cursor-pointer"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <div className="text-center">
+                <div className="text-[32px] font-bold tracking-tight text-charcoal-ink font-mono tabular-nums leading-none">
+                  {state.climate.targetTemp}°F
+                </div>
+                <div className="mt-1 font-mono text-[10px] text-taupe">
+                  {CLIMATE_MIN}°F–{CLIMATE_MAX}°F
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStepClimate(state.climate.targetTemp + 1)}
+                aria-label="Increase target temperature by 1 degree"
+                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-stone-soft border border-stone-border text-charcoal-ink hover:bg-[#E1DBD0] cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-border/60">
+              <span className="text-[12px] font-semibold text-charcoal-ink">
+                Auto-Comfort
+              </span>
+              <ToggleSwitch
+                size="sm"
+                checked={state.climate.autoComfort}
+                onChange={onToggleClimateAuto}
+                label="Auto-Comfort climate mode"
+                activeColor="pine"
+                disabled={state.localOverride}
+              />
+            </div>
+          </article>
+
+          {/* Bathroom Lighting */}
+          <article
+            aria-label="Lighting and Scenes"
+            className="flex flex-col justify-between gap-2 rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                    activeLighting.enabled
+                      ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                      : 'bg-stone-soft border-stone-border text-taupe'
+                  }`}
+                >
+                  <Lightbulb className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight truncate">
+                    Bathroom Lighting
+                  </h3>
+                  <div className="font-mono text-[10.5px] text-taupe tabular-nums">
+                    {activeLighting.enabled ? `${activeLighting.brightness}% · ${activeLighting.scene}` : 'Off'}
+                  </div>
+                </div>
+              </div>
               <ToggleSwitch
                 size="sm"
                 checked={activeLighting.enabled}
@@ -690,59 +871,136 @@ export function DeviceGrid({
                 label="Toggle room lighting"
                 activeColor="charcoal"
               />
-            )}
-          </div>
+            </div>
 
-          <div className={secondaryCount === 3 ? 'w-full' : 'flex-1 min-w-[120px]'}>
-            <label htmlFor="lighting-slider" className="sr-only">
-              Lighting brightness percentage
-            </label>
-            <input
-              id="lighting-slider"
-              type="range"
-              min={0}
-              max={100}
-              value={activeLighting.brightness}
-              disabled={!activeLighting.enabled}
-              onChange={(e) => onSetLightingBrightness(Number(e.target.value))}
-              className="orbit-slider"
-              style={lightStyle}
-            />
-          </div>
+            <div>
+              <label htmlFor="lighting-slider" className="sr-only">
+                Lighting brightness percentage
+              </label>
+              <input
+                id="lighting-slider"
+                type="range"
+                min={0}
+                max={100}
+                value={activeLighting.brightness}
+                disabled={!activeLighting.enabled}
+                onChange={(e) => onSetLightingBrightness(Number(e.target.value))}
+                className="orbit-slider"
+                style={lightStyle}
+              />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
-              const active = activeLighting.enabled && activeLighting.scene === scene;
-              return (
-                <button
-                  key={scene}
-                  type="button"
-                  onClick={() => onSelectLightingScene(scene)}
-                  aria-pressed={active}
-                  className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-cobalt text-white'
-                      : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
-                  }`}
-                >
-                  {scene}
-                </button>
-              );
-            })}
-            {secondaryCount !== 3 && (
-              <div className="ml-1 pl-2 border-l border-stone-border">
-                <ToggleSwitch
-                  size="sm"
-                  checked={activeLighting.enabled}
-                  onChange={onToggleLighting}
-                  label="Toggle room lighting"
-                  activeColor="charcoal"
-                />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
+                const active = activeLighting.enabled && activeLighting.scene === scene;
+                return (
+                  <button
+                    key={scene}
+                    type="button"
+                    onClick={() => onSelectLightingScene(scene)}
+                    aria-pressed={active}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-cobalt text-white'
+                        : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
+                    }`}
+                  >
+                    {scene === 'Cooking' ? 'Bright' : scene}
+                  </button>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* Door Locks & Water Main */}
+          <article
+            aria-label="Door Locks and Fail-Open Safety"
+            className={`flex flex-col justify-between gap-2 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 ${
+              state.safety.fireRuleTriggered
+                ? 'border-red-alert ring-2 ring-red-alert/25'
+                : 'border-stone-border'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Droplets className="h-3.5 w-3.5 text-cobalt shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold text-charcoal-ink leading-tight truncate">
+                    Water Main
+                  </div>
+                  <div className="font-mono text-[10px] text-taupe tabular-nums">
+                    {state.safety.waterMainOpen ? `${state.water.pressurePsi} PSI · ${pipeHealth.worstRisk}` : 'Off'}
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
-        </article>
-        )}
+              <ToggleSwitch
+                size="sm"
+                checked={state.safety.waterMainOpen}
+                onChange={onToggleWaterMain}
+                label="Water Main Valve"
+                activeColor="cobalt"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {state.safety.frontDoorLocked ? (
+                  <Lock className="h-3.5 w-3.5 text-pine shrink-0" />
+                ) : (
+                  <Unlock className="h-3.5 w-3.5 text-amber-warn shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold text-charcoal-ink leading-tight truncate">
+                    Front Door
+                  </div>
+                  <div className="font-mono text-[10px] text-taupe">
+                    {state.safety.frontDoorLocked ? 'Locked' : 'Unlatched'}
+                  </div>
+                </div>
+              </div>
+              <ToggleSwitch
+                size="sm"
+                checked={state.safety.frontDoorLocked}
+                onChange={onToggleFrontDoorLock}
+                label="Front Door Lock"
+                activeColor="pine"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] text-taupe">Fire egress</span>
+              {state.safety.fireRuleTriggered ? (
+                <button
+                  type="button"
+                  onClick={onResetFireRule}
+                  className="flex items-center gap-1 rounded-full bg-charcoal px-2.5 py-1 text-[10.5px] font-bold text-white cursor-pointer whitespace-nowrap"
+                >
+                  <Flame className="h-3 w-3 text-amber-warn" />
+                  <span>Clear Alert</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onTriggerFireRule}
+                  className="flex items-center gap-1 rounded-full bg-red-alert/12 border border-red-alert/40 px-2.5 py-1 text-[10.5px] font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Flame className="h-3 w-3 shrink-0" />
+                  <span>Fail-Open Rule</span>
+                </button>
+              )}
+            </div>
+          </article>
+        </div>
+      ) : ((showLighting && !isTopLightingRowView) || showSafety) && (
+      <div
+        className={`grid grid-cols-1 gap-2.5 ${
+          showLighting && !isTopLightingRowView && showSafety
+            ? 'lg:grid-cols-2'
+            : 'lg:grid-cols-1'
+        }`}
+      >
+        {/* Lighting & Scenes Card */}
+        {showLighting && !isTopLightingRowView && lightingCard}
 
         {/* Door Locks, Water Main Valve & Fail-Open Fire Rule */}
         {showSafety && (
@@ -857,16 +1115,6 @@ export function DeviceGrid({
             )}
           </div>
         </article>
-        )}
-
-        {/* Fireplace Control Card */}
-        {showFireplace && (
-          <FireplaceCard
-            fireplace={state.fireplace}
-            onToggleEnabled={onToggleFireplaceEnabled}
-            onSelectLevel={onSelectFireplaceLevel}
-            onToggleChildLock={onToggleFireplaceChildLock}
-          />
         )}
       </div>
       )}

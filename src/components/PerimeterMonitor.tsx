@@ -13,7 +13,6 @@ interface PerimeterMonitorProps {
   sirenActive: boolean;
   onTriggerSiren: () => void;
   onStopSiren: () => void;
-  nodeName: string;
   nightMode: boolean;
   storageMode: DoorbellStorageMode;
   onChangeStorageMode: (mode: DoorbellStorageMode) => void;
@@ -38,7 +37,6 @@ export function PerimeterMonitor({
   sirenActive,
   onTriggerSiren,
   onStopSiren,
-  nodeName,
   nightMode,
   storageMode,
   onChangeStorageMode,
@@ -125,14 +123,14 @@ export function PerimeterMonitor({
   return (
     <section
       aria-label="Local Perimeter Monitor"
-      className={`flex flex-col rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 h-full transition-all duration-200 ${
+      className={`flex flex-col rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-3.5 h-full transition-all duration-200 ${
         highlighted
           ? 'border-cobalt ring-2 ring-cobalt/20'
           : 'border-stone-border'
       } ${dimmed ? 'opacity-60' : 'opacity-100'}`}
     >
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
             Doorbell & Perimeter — No Cloud
@@ -204,7 +202,7 @@ export function PerimeterMonitor({
               </div>
             )
           ) : (
-            <AirGapNetworkMap nodeName={nodeName} armed={armed} />
+            <AirGapNetworkMap armed={armed} />
           )}
 
           {/* Top-left Live / Off Badge */}
@@ -506,13 +504,7 @@ function PorchFeedScene({
   );
 }
 
-function AirGapNetworkMap({
-  nodeName,
-  armed,
-}: {
-  nodeName: string;
-  armed: boolean;
-}) {
+function AirGapNetworkMap({ armed }: { armed: boolean }) {
   const nodes = [
     { x: 76, y: 74, label: 'Porch Cam', sub: 'RAM-only' },
     { x: 76, y: 146, label: 'Shutters Bus', sub: 'Zigbee' },
@@ -616,7 +608,7 @@ function AirGapNetworkMap({
         </g>
       ))}
 
-      {/* Center Hearth Node */}
+      {/* Center Local Hub */}
       <g>
         <circle cx="210" cy="102" r="30" fill="#2B59C3" stroke="#9FC0FF" strokeWidth="2" />
         <text
@@ -628,7 +620,7 @@ function AirGapNetworkMap({
           fontSize="8.5"
           fontWeight="800"
         >
-          {nodeName.slice(0, 12)}
+          Local Hub
         </text>
         <text
           x="210"

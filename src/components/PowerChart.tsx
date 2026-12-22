@@ -59,7 +59,7 @@ export function PowerChart({
   return (
     <section
       aria-label="Power Consumption"
-      className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-4 h-full"
+      className="flex flex-col justify-between rounded-2xl bg-ivory border border-stone-border shadow-[var(--shadow-card)] p-3.5 h-full"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
@@ -122,10 +122,10 @@ export function PowerChart({
 
       {/* Chart + Right KPI/Outage Column */}
       <div className="flex flex-col sm:flex-row items-stretch gap-4 flex-1">
-        <div className="relative flex-1 min-w-0">
+        <div className="relative flex-1 min-w-0 flex items-center">
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-[98px] overflow-visible"
+            className="w-full h-full min-h-[118px] max-h-[175px] overflow-visible"
             role="img"
             aria-label={`Area chart showing ${unitLabel}`}
             onMouseLeave={() => setHoverIndex(null)}

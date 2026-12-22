@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityLog } from './components/ActivityLog';
 import { AddRoomModal } from './components/AddRoomModal';
 import { AllRoomsStrip } from './components/AllRoomsStrip';
+import { AuditLogModal } from './components/AuditLogModal';
 import { CustomRoomPanel } from './components/CustomRoomPanel';
 import { DeviceGrid } from './components/DeviceGrid';
 import { LocalCommandBar } from './components/LocalCommandBar';
@@ -51,6 +51,7 @@ import {
   createInitialOutlets,
   createInitialPipeBranches,
   createInitialRoomCameras,
+  createInitialSmallAppliances,
   createInitialStoveBurners,
   evaluateClimateRequest,
   evaluatePoolTempRequest,
@@ -64,18 +65,7 @@ import {
   ROOM_METADATA,
 } from './utils/hestiaEngine';
 
-const NODE_STORAGE_KEY = 'orbitpad_node_name';
 const CUSTOM_ROOMS_STORAGE_KEY = 'orbitpad_custom_rooms_v1';
-
-function loadInitialNodeName(): string {
-  try {
-    const saved = window.localStorage.getItem(NODE_STORAGE_KEY);
-    if (saved && saved.trim()) return saved.trim().slice(0, 24);
-  } catch {
-    // Ignore storage access restrictions
-  }
-  return 'Hearth Node';
-}
 
 function loadInitialCustomRooms(): CustomRoom[] {
   try {
@@ -89,7 +79,6 @@ function loadInitialCustomRooms(): CustomRoom[] {
 }
 
 const INITIAL_STATE: HomeState = {
-  nodeName: 'Hearth Node',
   selectedRoom: 'All Home',
   activeCustomRoomId: null,
   customRooms: [],
@@ -266,6 +255,7 @@ const INITIAL_STATE: HomeState = {
       rangeHoodLevel: 'Low',
       dishwasherRunning: false,
       underCabinetLight: true,
+      smallAppliances: createInitialSmallAppliances(),
     },
   },
 };
@@ -273,10 +263,10 @@ const INITIAL_STATE: HomeState = {
 export default function App() {
   const [state, setState] = useState<HomeState>(() => ({
     ...INITIAL_STATE,
-    nodeName: loadInitialNodeName(),
     customRooms: loadInitialCustomRooms(),
   }));
   const [addRoomOpen, setAddRoomOpen] = useState(false);
+  const [auditLogOpen, setAuditLogOpen] = useState(false);
   const [activity, setActivity] = useState<ActivityEntry[]>(() =>
     createInitialActivityLog()
   );
@@ -370,25 +360,6 @@ export default function App() {
       'All Home'
     );
   }, [appendLog]);
-
-  const handleChangeNodeName = useCallback(
-    (name: string) => {
-      setState((prev) => ({ ...prev, nodeName: name }));
-      try {
-        window.localStorage.setItem(NODE_STORAGE_KEY, name);
-      } catch {
-        // Ignore storage errors
-      }
-      appendLog(
-        `Console renamed to ${name}`,
-        'Updated local node identity stored on-device only.',
-        'info',
-        'network',
-        'All Home'
-      );
-    },
-    [appendLog]
-  );
 
   const handleDismissActivity = useCallback((id: string) => {
     setActivity((prev) =>
@@ -1306,8 +1277,6 @@ export default function App() {
                   : prev.systemsTab,
             }))
           }
-          nodeName={state.nodeName}
-          onChangeNodeName={handleChangeNodeName}
           micMute={state.micMute}
           onToggleMicMute={() => {
             setState((prev) => {
@@ -1348,6 +1317,9 @@ export default function App() {
             });
           }}
           ispOutage={state.ispOutage}
+          activity={activity}
+          onDismissActivity={handleDismissActivity}
+          onOpenAuditLog={() => setAuditLogOpen(true)}
         />
 
         {/* Compact All-Rooms Access Bar — every room (3+ bedrooms, baths, custom rooms) 1-tap away */}
@@ -1633,19 +1605,15 @@ export default function App() {
 
           <div
             className={`grid grid-cols-1 gap-2.5 items-stretch ${
-              !isAll && isCameraAllowedForRoom(state.selectedRoom)
+              state.selectedRoom === 'Bathroom'
+                ? 'lg:grid-cols-1'
+                : !isAll && isCameraAllowedForRoom(state.selectedRoom)
                 ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
                 : 'lg:grid-cols-2'
             }`}
           >
             {isAll ? (
               <>
-                <ActivityLog
-                  entries={filterActivityForRoom(activity, state.selectedRoom)}
-                  onDismissEntry={handleDismissActivity}
-                  localOverride={state.localOverride}
-                  scopeLabel={undefined}
-                />
                 <PerimeterMonitor
                   view={state.perimeter.view}
                   onChangeView={(view) =>
@@ -1654,97 +1622,112 @@ export default function App() {
                       perimeter: { ...prev.perimeter, view },
                     }))
                   }
-                armed={state.perimeter.armed}
-                onToggleArmed={(armed) => {
-                  setState((prev) => ({
-                    ...prev,
-                    perimeter: { ...prev.perimeter, armed },
-                  }));
-                  appendLog(
-                    armed ? 'Exterior perimeter armed' : 'Exterior perimeter disarmed',
-                    armed
-                      ? 'Local porch sensors watching for motion (RAM-only, zero recording).'
-                      : 'Switched to passive local chime.',
-                    armed ? 'success' : 'info',
-                    'perimeter',
-                    'Livingroom'
-                  );
-                }}
-                cameraEnabled={state.perimeter.cameraEnabled}
-                onToggleCameraEnabled={handleTogglePorchCamera}
-                sirenActive={state.perimeter.sirenActive}
-                onTriggerSiren={() => {
-                  setState((prev) => ({
-                    ...prev,
-                    perimeter: { ...prev.perimeter, sirenActive: true },
-                  }));
-                  appendLog(
-                    'Local siren activated',
-                    'Confirmed via 2-second intentional hold safety gesture.',
-                    'critical',
-                    'perimeter',
-                    'All Home'
-                  );
-                }}
-                onStopSiren={() => {
-                  setState((prev) => ({
-                    ...prev,
-                    perimeter: { ...prev.perimeter, sirenActive: false },
-                  }));
-                  appendLog(
-                    'Local siren silenced',
-                    'Disarmed manually from wall console.',
-                    'info',
-                    'perimeter',
-                    'All Home'
-                  );
-                }}
-                nodeName={state.nodeName}
-                nightMode={
-                  state.selectedRoom === 'Livingroom'
-                    ? state.roomLighting.Livingroom.enabled &&
-                      state.roomLighting.Livingroom.scene === 'Night'
-                    : state.lighting.enabled && state.lighting.scene === 'Night'
-                }
-                storageMode={state.perimeter.storageMode}
-                onChangeStorageMode={(mode: DoorbellStorageMode) => {
-                  setState((prev) => ({
-                    ...prev,
-                    perimeter: { ...prev.perimeter, storageMode: mode },
-                  }));
-                  appendLog(
-                    mode === 'nvr'
-                      ? `Doorbell clips routing to Closed Home Server (${state.perimeter.nvrServerHost})`
-                      : 'Doorbell switched to RAM-Only (zero recording)',
-                    'Zero cloud account or subscription required.',
-                    'success',
-                    'perimeter',
-                    'Livingroom'
-                  );
-                }}
-                nvrServerHost={state.perimeter.nvrServerHost}
-                nvrFreeTb={state.perimeter.nvrFreeTb}
-                nvrTotalTb={state.perimeter.nvrTotalTb}
-                lastChimeAt={state.perimeter.lastChimeAt}
-                onTestDoorbellChime={() => {
-                  const now = formatClockNow();
-                  setState((prev) => ({
-                    ...prev,
-                    perimeter: { ...prev.perimeter, lastChimeAt: now },
-                  }));
-                  appendLog(
-                    'Doorbell chime tested',
-                    state.perimeter.storageMode === 'nvr'
-                      ? `Saved 10s snapshot to Closed Home Server (${state.perimeter.nvrServerHost}).`
-                      : 'Live RAM preview shown; zero clip saved.',
-                    'info',
-                    'perimeter',
-                    'Livingroom'
-                  );
-                }}
-                highlighted={false}
-                dimmed={false}
-              />
+                  armed={state.perimeter.armed}
+                  onToggleArmed={(armed) => {
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, armed },
+                    }));
+                    appendLog(
+                      armed ? 'Exterior perimeter armed' : 'Exterior perimeter disarmed',
+                      armed
+                        ? 'Local porch sensors watching for motion (RAM-only, zero recording).'
+                        : 'Switched to passive local chime.',
+                      armed ? 'success' : 'info',
+                      'perimeter',
+                      'Livingroom'
+                    );
+                  }}
+                  cameraEnabled={state.perimeter.cameraEnabled}
+                  onToggleCameraEnabled={handleTogglePorchCamera}
+                  sirenActive={state.perimeter.sirenActive}
+                  onTriggerSiren={() => {
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, sirenActive: true },
+                    }));
+                    appendLog(
+                      'Local siren activated',
+                      'Confirmed via 2-second intentional hold safety gesture.',
+                      'critical',
+                      'perimeter',
+                      'All Home'
+                    );
+                  }}
+                  onStopSiren={() => {
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, sirenActive: false },
+                    }));
+                    appendLog(
+                      'Local siren silenced',
+                      'Disarmed manually from wall console.',
+                      'info',
+                      'perimeter',
+                      'All Home'
+                    );
+                  }}
+                  nightMode={state.lighting.enabled && state.lighting.scene === 'Night'}
+                  storageMode={state.perimeter.storageMode}
+                  onChangeStorageMode={(mode: DoorbellStorageMode) => {
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, storageMode: mode },
+                    }));
+                    appendLog(
+                      mode === 'nvr'
+                        ? `Doorbell clips routing to Closed Home Server (${state.perimeter.nvrServerHost})`
+                        : 'Doorbell switched to RAM-Only (zero recording)',
+                      'Zero cloud account or subscription required.',
+                      'success',
+                      'perimeter',
+                      'Livingroom'
+                    );
+                  }}
+                  nvrServerHost={state.perimeter.nvrServerHost}
+                  nvrFreeTb={state.perimeter.nvrFreeTb}
+                  nvrTotalTb={state.perimeter.nvrTotalTb}
+                  lastChimeAt={state.perimeter.lastChimeAt}
+                  onTestDoorbellChime={() => {
+                    const now = formatClockNow();
+                    setState((prev) => ({
+                      ...prev,
+                      perimeter: { ...prev.perimeter, lastChimeAt: now },
+                    }));
+                    appendLog(
+                      'Doorbell chime tested',
+                      state.perimeter.storageMode === 'nvr'
+                        ? `Saved 10s snapshot to Closed Home Server (${state.perimeter.nvrServerHost}).`
+                        : 'Live RAM preview shown; zero clip saved.',
+                      'info',
+                      'perimeter',
+                      'Livingroom'
+                    );
+                  }}
+                  highlighted={false}
+                  dimmed={false}
+                />
+                <PowerChart
+                  range={state.powerRange}
+                  onChangeRange={(powerRange) =>
+                    setState((prev) => ({ ...prev, powerRange }))
+                  }
+                  ispOutage={state.ispOutage}
+                  onToggleIspOutage={(active) => {
+                    setState((prev) => ({ ...prev, ispOutage: active }));
+                    appendLog(
+                      active
+                        ? 'ISP outage simulated — 100% local uptime'
+                        : 'ISP connection restored',
+                      active
+                        ? 'WAN unplugged: controls, intercom, and local AI remain fully operational.'
+                        : 'Air-gap firewall still blocking all cloud egress (0 KB).',
+                      active ? 'warning' : 'success',
+                      'network',
+                      'All Home'
+                    );
+                  }}
+                />
               </>
             ) : state.selectedRoom === 'Livingroom' ? (
               <>
@@ -1762,21 +1745,120 @@ export default function App() {
                     handleToggleRoomCamera('Livingroom', enabled)
                   }
                 />
-                <ActivityLog
-                  entries={filterActivityForRoom(activity, 'Livingroom')}
-                  onDismissEntry={handleDismissActivity}
-                  localOverride={state.localOverride}
-                  scopeLabel="Livingroom"
+                <MediaRemote
+                  activeDevice={state.media.activeDevice}
+                  onSelectDevice={(activeDevice: MediaDevice) => {
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, activeDevice, power: true },
+                    }));
+                    appendLog(
+                      `Remote switched to ${activeDevice}`,
+                      `IR/LAN bridge routed controls to ${activeDevice}.`,
+                      'info',
+                      'media',
+                      'Livingroom'
+                    );
+                  }}
+                  power={state.media.power}
+                  onTogglePower={(power) => {
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, power },
+                    }));
+                    appendLog(
+                      power
+                        ? `${state.media.activeDevice} powered on`
+                        : `${state.media.activeDevice} set to standby`,
+                      'Local universal remote command sent.',
+                      'info',
+                      'media',
+                      'Livingroom'
+                    );
+                  }}
+                  source={state.media.source}
+                  onSelectSource={(source: MediaSource) => {
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, source, power: true },
+                    }));
+                    appendLog(
+                      `Media input set to ${source}`,
+                      `Routed ${state.media.activeDevice} input over ${source}.`,
+                      'info',
+                      'media',
+                      'Livingroom'
+                    );
+                  }}
+                  profile={state.media.profile}
+                  onSelectProfile={(profile: MediaProfile) => {
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, profile },
+                    }));
+                    appendLog(
+                      `Audio profile: ${profile}`,
+                      `Soundbar DSP preset switched to ${profile} mode.`,
+                      'info',
+                      'media',
+                      'Livingroom'
+                    );
+                  }}
+                  playing={state.media.playing}
+                  onTogglePlaying={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      media: {
+                        ...prev.media,
+                        power: true,
+                        playing: !prev.media.playing,
+                      },
+                    }))
+                  }
+                  onPrevTrack={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      media: {
+                        ...prev.media,
+                        power: true,
+                        trackIndex:
+                          (prev.media.trackIndex - 1 + MEDIA_PLAYLIST.length) %
+                          MEDIA_PLAYLIST.length,
+                      },
+                    }))
+                  }
+                  onNextTrack={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      media: {
+                        ...prev.media,
+                        power: true,
+                        trackIndex:
+                          (prev.media.trackIndex + 1) % MEDIA_PLAYLIST.length,
+                      },
+                    }))
+                  }
+                  volume={state.media.volume}
+                  onSetVolume={(volume) =>
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, volume, muted: false },
+                    }))
+                  }
+                  muted={state.media.muted}
+                  onToggleMuted={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      media: { ...prev.media, muted: !prev.media.muted },
+                    }))
+                  }
+                  trackIndex={state.media.trackIndex}
+                  highlighted={false}
+                  dimmed={false}
                 />
               </>
             ) : state.selectedRoom === 'Bathroom' ? (
               <>
-                <ActivityLog
-                  entries={filterActivityForRoom(activity, 'Bathroom')}
-                  onDismissEntry={handleDismissActivity}
-                  localOverride={state.localOverride}
-                  scopeLabel="Bathroom"
-                />
                 <RoomExtras
                   room="Bathroom"
                   extras={state.roomExtras}
@@ -2030,58 +2112,54 @@ export default function App() {
                     }));
                     appendLog(logMsg, 'Updated locally in Kitchen console.', 'info', 'kitchen', 'Kitchen');
                   }}
-                  libraryLighting={state.roomLighting.Library}
-                  lightingBridges={state.lightingBridges}
-                  onToggleLibraryLighting={(enabled) => {
+                  fridge={state.fridge}
+                  onToggleFridgeEco={(enabled) => {
                     setState((prev) => ({
                       ...prev,
-                      roomLighting: {
-                        ...prev.roomLighting,
-                        Library: { ...prev.roomLighting.Library, enabled },
+                      fridge: {
+                        ...prev.fridge,
+                        ecoMode: enabled,
+                        tempF: enabled ? 37 : 38,
                       },
                     }));
                     appendLog(
-                      enabled ? 'Library lights turned on' : 'Library lights turned off',
-                      'Updated from Reading & Study Controls over local LAN bridge.',
+                      `Fridge eco mode ${enabled ? 'enabled' : 'disabled'}`,
+                      enabled
+                        ? 'Compressor cycling tuned for 37°F local efficiency.'
+                        : 'Standard cooling cycle selected.',
                       'info',
-                      'lighting',
-                      'Library'
+                      'kitchen',
+                      'Kitchen'
                     );
                   }}
-                  onSetLibraryLightingBrightness={(brightness) => {
+                  onToggleFridgeControl={(enabled) => {
                     setState((prev) => ({
                       ...prev,
-                      roomLighting: {
-                        ...prev.roomLighting,
-                        Library: {
-                          ...prev.roomLighting.Library,
-                          enabled: true,
-                          brightness,
-                          scene: 'Custom',
-                        },
-                      },
+                      fridge: { ...prev.fridge, controlEnabled: enabled },
                     }));
+                    appendLog(
+                      `Kitchen appliance relay ${enabled ? 'enabled' : 'locked'}`,
+                      'Local circuit control updated.',
+                      'info',
+                      'kitchen',
+                      'Kitchen'
+                    );
                   }}
-                  onSelectLibraryLightingScene={(scene: LightingScene) => {
-                    const brightness = getSceneBrightness(scene);
+                  onToggleFridgeDoorAjar={handleToggleFridgeDoorAjar}
+                  onResetThermalCutoff={() => {
                     setState((prev) => ({
                       ...prev,
-                      roomLighting: {
-                        ...prev.roomLighting,
-                        Library: {
-                          ...prev.roomLighting.Library,
-                          enabled: true,
-                          scene,
-                          brightness,
-                        },
+                      fridge: {
+                        ...prev.fridge,
+                        thermalCutoffHoursRemaining: 3.0,
                       },
                     }));
                     appendLog(
-                      `Library lighting scene: ${scene} (${brightness}%)`,
-                      'Applied from Reading & Study Controls over local LAN bridge.',
+                      'Stove 3h thermal cutoff timer reset',
+                      'Kitchen induction circuit watchdog restored to 3.0h.',
                       'info',
-                      'lighting',
-                      'Library'
+                      'kitchen',
+                      'Kitchen'
                     );
                   }}
                 />
@@ -2123,23 +2201,6 @@ export default function App() {
                 'info',
                 'climate',
                 'All Home'
-              );
-            }}
-            onToggleFireplaceEnabled={(enabled) =>
-              handleSetFireplaceLevel(enabled ? 'Med' : 'Off')
-            }
-            onSelectFireplaceLevel={handleSetFireplaceLevel}
-            onToggleFireplaceChildLock={(childLock) => {
-              setState((prev) => ({
-                ...prev,
-                fireplace: { ...prev.fireplace, childLock },
-              }));
-              appendLog(
-                `Fireplace child lock ${childLock ? 'engaged' : 'released'}`,
-                'Hardware igniter lock updated locally.',
-                'info',
-                'fireplace',
-                'Livingroom'
               );
             }}
             onToggleFridgeEco={(enabled) => {
@@ -2330,19 +2391,57 @@ export default function App() {
             }}
             onTriggerFireRule={handleTriggerFireRule}
             onResetFireRule={handleResetFireRule}
+            onToggleSmallAppliance={(id, nextOn) => {
+              setState((prev) => {
+                const target = prev.roomExtras.kitchen.smallAppliances.find((a) => a.id === id);
+                if (target) {
+                  appendLog(
+                    `${target.name} turned ${nextOn ? 'ON' : 'OFF'}`,
+                    nextOn
+                      ? `Kitchen countertop relay active (${target.mode} · ${target.watts}W).`
+                      : 'Countertop appliance returned to zero-watt standby.',
+                    'info',
+                    'appliance',
+                    'Kitchen'
+                  );
+                }
+                return {
+                  ...prev,
+                  roomExtras: {
+                    ...prev.roomExtras,
+                    kitchen: {
+                      ...prev.roomExtras.kitchen,
+                      smallAppliances: prev.roomExtras.kitchen.smallAppliances.map((a) =>
+                        a.id === id ? { ...a, on: nextOn } : a
+                      ),
+                    },
+                  },
+                };
+              });
+            }}
+            onSmallAppliancesAllOff={() => {
+              setState((prev) => ({
+                ...prev,
+                roomExtras: {
+                  ...prev.roomExtras,
+                  kitchen: {
+                    ...prev.roomExtras.kitchen,
+                    smallAppliances: prev.roomExtras.kitchen.smallAppliances.map((a) => ({
+                      ...a,
+                      on: false,
+                    })),
+                  },
+                },
+              }));
+              appendLog(
+                'All small kitchen appliances turned OFF',
+                'Toaster, coffee pot, air fryer, kettle, blender & rice cooker set to standby.',
+                'success',
+                'appliance',
+                'Kitchen'
+              );
+            }}
           />
-
-          {/* 3a. Compact Activity Log on rooms whose top row is Camera + Room Sensors */}
-          {!isAll &&
-            state.selectedRoom !== 'Livingroom' &&
-            state.selectedRoom !== 'Bathroom' && (
-              <ActivityLog
-                entries={filterActivityForRoom(activity, state.selectedRoom)}
-                onDismissEntry={handleDismissActivity}
-                localOverride={state.localOverride}
-                scopeLabel={state.selectedRoom}
-              />
-            )}
 
           {/* 3b. Whole-Home Systems Hub (Outlets, Appliances, Heated Pool, Philips Hue & Govee, Water & Pipes) */}
           <SystemsHub
@@ -2513,33 +2612,9 @@ export default function App() {
             }}
           />
 
-          {/* 4. Bottom Row (Power Chart in All Home; TVs, Surround & Consoles in All Home / Livingroom / Bedroom) */}
-          {(isAll || isDeviceInRoom('media', state.selectedRoom)) && (
-          <div className={`grid grid-cols-1 gap-3 ${isAll ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} items-stretch`}>
-            {isAll && (
-            <PowerChart
-              range={state.powerRange}
-              onChangeRange={(powerRange) =>
-                setState((prev) => ({ ...prev, powerRange }))
-              }
-              ispOutage={state.ispOutage}
-              onToggleIspOutage={(active) => {
-                setState((prev) => ({ ...prev, ispOutage: active }));
-                appendLog(
-                  active
-                    ? 'ISP outage simulated — 100% local uptime'
-                    : 'ISP connection restored',
-                  active
-                    ? 'WAN unplugged: controls, intercom, and local AI remain fully operational.'
-                    : 'Air-gap firewall still blocking all cloud egress (0 KB).',
-                  active ? 'warning' : 'success',
-                  'network',
-                  'All Home'
-                );
-              }}
-            />
-            )}
-
+          {/* 4. Full-width Media Remote on All Home & Primary Bedroom (Livingroom pairs it at top with camera) */}
+          {(isAll || (isDeviceInRoom('media', state.selectedRoom) && state.selectedRoom !== 'Livingroom')) && (
+          <div className="grid grid-cols-1 gap-2.5">
             <MediaRemote
               activeDevice={state.media.activeDevice}
               onSelectDevice={(activeDevice: MediaDevice) => {
@@ -2670,6 +2745,15 @@ export default function App() {
           open={addRoomOpen}
           onClose={() => setAddRoomOpen(false)}
           onAddRoom={handleAddCustomRoom}
+        />
+
+        <AuditLogModal
+          open={auditLogOpen}
+          onClose={() => setAuditLogOpen(false)}
+          activity={activity}
+          onDismissActivity={handleDismissActivity}
+          initialRoom={state.selectedRoom}
+          localOverride={state.localOverride}
         />
       </div>
     </div>

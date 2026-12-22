@@ -273,4 +273,72 @@ test('room cameras exclude bathrooms strictly and aggregate custom non-bathroom 
   assert.deepEqual(engine.countActiveCameras(list), { active: 5, total: 8 });
 });
 
+test('HearthNote audit log filtering, summary counts, and CSV export work cleanly', async () => {
+  const engine = await import('./hestiaEngine');
+  const log = engine.createInitialActivityLog();
+
+  const summary = engine.summarizeAuditEntries(log);
+  assert.equal(summary.total, 8);
+  assert.equal(summary.activeAlerts, 1);
+  assert.equal(summary.resolved, 1);
+
+  assert.equal(engine.getAuditEntryStatus(log[0]), 'active-alert');
+  assert.equal(
+    engine.getAuditEntryStatus(log.find((e) => e.id === 'act-pipe-watch')!),
+    'resolved'
+  );
+
+  const kitchenWarnings = engine.filterAuditEntries(log, {
+    room: 'Kitchen',
+    severity: 'warning',
+  });
+  assert.equal(kitchenWarnings.length, 2);
+
+  const searchHits = engine.filterAuditEntries(log, { search: 'ATP toilet' });
+  assert.equal(searchHits.length, 1);
+  assert.equal(searchHits[0].room, 'Bathroom');
+
+  const resolvedOnly = engine.filterAuditEntries(log, { status: 'resolved' });
+  assert.equal(resolvedOnly.length, 1);
+  assert.equal(resolvedOnly[0].id, 'act-pipe-watch');
+
+  const csv = engine.formatAuditCsv([
+    {
+      id: 'csv-1',
+      timestamp: 'Today 11:00 AM',
+      message: 'Alert, "Door" open',
+      reason: 'Check seal',
+      severity: 'warning',
+      room: 'Kitchen',
+      category: 'kitchen',
+      dismissible: true,
+      dismissed: false,
+    },
+  ]);
+  const lines = csv.split('\n');
+  assert.equal(lines[0], 'id,timestamp,severity,status,room,category,message,reason');
+  assert.ok(lines[1].includes('"Alert, ""Door"" open"'));
+});
+
+test('small kitchen appliances seed and summarize wattage accurately', async () => {
+  const engine = await import('./hestiaEngine');
+  const items = engine.createInitialSmallAppliances();
+  assert.equal(items.length, 6);
+  assert.ok(items.some((i) => i.name === 'Toaster'));
+  assert.ok(items.some((i) => i.name === 'Coffee Pot'));
+  assert.ok(items.some((i) => i.name === 'Air Fryer'));
+
+  const initial = engine.computeSmallAppliancesSummary(items);
+  assert.equal(initial.activeCount, 1);
+  assert.equal(initial.totalWatts, 900);
+
+  const toggled = items.map((i) =>
+    i.id === 'sa-airfryer' ? { ...i, on: true } : i
+  );
+  const updated = engine.computeSmallAppliancesSummary(toggled);
+  assert.equal(updated.activeCount, 2);
+  assert.equal(updated.totalWatts, 2400);
+});
+
+
 

@@ -84,6 +84,8 @@ export function CustomRoomPanel({
   onTestCustomToiletBacteria,
 }: CustomRoomPanelProps) {
   const Icon = TYPE_ICON[room.type];
+  const sceneLabel = (scene: LightingScene) =>
+    scene === 'Cooking' ? (room.type === 'kitchen' ? 'Cooking' : 'Bright') : scene;
   const lightPct = room.lighting.enabled ? room.lighting.brightness : 0;
   const lightStyle = {
     background: `linear-gradient(to right, #2B59C3 0%, #2B59C3 ${lightPct}%, #DDD7CD ${lightPct}%, #DDD7CD 100%)`,
@@ -217,6 +219,7 @@ export function CustomRoomPanel({
                 rangeHoodLevel: 'Off',
                 dishwasherRunning: false,
                 underCabinetLight: false,
+                smallAppliances: [],
               },
             }}
             bathroomTempF={roomTempF}
@@ -292,6 +295,7 @@ export function CustomRoomPanel({
                 rangeHoodLevel: 'Off',
                 dishwasherRunning: false,
                 underCabinetLight: false,
+                smallAppliances: [],
               },
             }}
             bathroomTempF={roomTempF}
@@ -502,7 +506,7 @@ export function CustomRoomPanel({
                         : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
                     }`}
                   >
-                    {scene}
+                    {sceneLabel(scene)}
                   </button>
                 );
               })}
@@ -592,7 +596,7 @@ export function CustomRoomPanel({
                       : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
                   }`}
                 >
-                  {scene}
+                  {sceneLabel(scene)}
                 </button>
               );
             })}

@@ -100,7 +100,6 @@ export const ROOM_DEVICES: Record<RoomId, DeviceCardId[]> = {
     'safety',
     'media',
     'perimeter',
-    'fireplace',
     'stove',
   ],
   Livingroom: [
@@ -108,7 +107,6 @@ export const ROOM_DEVICES: Record<RoomId, DeviceCardId[]> = {
     'climate',
     'lighting',
     'media',
-    'fireplace',
     'intercom',
     'perimeter',
   ],
@@ -138,7 +136,7 @@ export const ROOM_METADATA: Record<Exclude<RoomId, 'All Home'>, RoomMeta> = {
   Livingroom: {
     title: 'Livingroom',
     shortLabel: 'Livingroom',
-    subtitle: 'Fireplace, surround sound, TVs, game consoles & porch NVR',
+    subtitle: 'Surround sound, TVs, game consoles & local lighting',
     sensorNote: 'South lux 680 lx · Hue & Govee LAN synced',
     tempOffsetF: 0,
     quickActionLabel: 'Evening Lounging',
@@ -547,6 +545,7 @@ export function createInitialAppliances(): SmartAppliance[] {
     { id: 'app-espresso', name: 'Espresso Maker', room: 'Kitchen', on: false, statusText: 'Cold standby', ecoMode: true, powerWatts: 0 },
     { id: 'app-purifier', name: 'HEPA Air Purifier', room: 'Library', on: true, statusText: 'Quiet · PM2.5 3 µg/m³', ecoMode: true, powerWatts: 28 },
     { id: 'app-vac', name: 'Robot Vacuum', room: 'Livingroom', on: false, statusText: 'Docked · 100% charged', ecoMode: true, powerWatts: 4 },
+    { id: 'app-heater', name: 'Heat-Pump Water Heater', room: 'Bathroom', on: true, statusText: 'Eco 120°F · Tank ready', ecoMode: true, powerWatts: 190 },
   ];
 }
 
@@ -1257,7 +1256,167 @@ export function createInitialActivityLog(): ActivityEntry[] {
       room: 'All Home',
       category: 'network',
     },
+    {
+      id: 'act-bath-privacy',
+      timestamp: 'Today 8:45 AM',
+      message: 'Bathroom privacy & hygiene check',
+      reason: '0 cameras bound to Bathroom zone; ATP toilet sensor nominal (18 CFU/cm²).',
+      severity: 'success',
+      room: 'Bathroom',
+      category: 'hygiene',
+    },
+    {
+      id: 'act-stove-guard',
+      timestamp: 'Today 8:20 AM',
+      message: 'Stove Front L burner active (Simmer)',
+      reason: 'Automatic 3.0h thermal cutoff guard armed; peak surface temp 185°F.',
+      severity: 'info',
+      room: 'Kitchen',
+      category: 'kitchen',
+    },
+    {
+      id: 'act-bedroom-cams',
+      timestamp: 'Today 7:30 AM',
+      message: 'Bedroom privacy shutters closed',
+      reason: 'Primary Bed, Bedroom 2, and Bedroom 3 cameras toggled OFF locally.',
+      severity: 'info',
+      room: 'Bedroom',
+      category: 'perimeter',
+    },
+    {
+      id: 'act-pipe-watch',
+      timestamp: 'Today 6:55 AM',
+      message: 'Kitchen sink drain velocity watch',
+      reason: 'Drain flow at 76% health trend; recommended routine trap inspection.',
+      severity: 'warning',
+      room: 'Kitchen',
+      category: 'water',
+      dismissible: true,
+      dismissed: true,
+    },
   ];
+}
+
+export type AuditEntryStatus = 'active-alert' | 'resolved' | 'recorded';
+
+export interface AuditFilterOptions {
+  search?: string;
+  severity?: ActivityEntry['severity'] | 'all';
+  room?: RoomId | 'all';
+  category?: ActivityEntry['category'] | 'all';
+  status?: AuditEntryStatus | 'all';
+}
+
+export interface AuditSummary {
+  total: number;
+  activeAlerts: number;
+  resolved: number;
+  critical: number;
+  warnings: number;
+  info: number;
+  success: number;
+}
+
+export const AUDIT_CATEGORY_LABELS: Record<ActivityEntry['category'], string> = {
+  shutters: 'Shutters',
+  climate: 'Climate / HVAC',
+  kitchen: 'Kitchen & Fridge',
+  intercom: 'Intercom',
+  perimeter: 'Security & Cameras',
+  media: 'Media & Audio',
+  lighting: 'Lighting',
+  safety: 'Safety & Locks',
+  ai: 'Local AI',
+  network: 'Network & Air-Gap',
+  fireplace: 'Fireplace',
+  outlets: 'Outlets',
+  appliance: 'Appliances',
+  pool: 'Heated Pool',
+  water: 'Water & Pipes',
+  hygiene: 'Bathroom Hygiene',
+};
+
+export function getAuditEntryStatus(entry: ActivityEntry): AuditEntryStatus {
+  if (entry.dismissed) return 'resolved';
+  if (entry.severity === 'warning' && entry.dismissible) return 'active-alert';
+  if (entry.severity === 'critical') return 'active-alert';
+  return 'recorded';
+}
+
+export function filterAuditEntries(
+  entries: ActivityEntry[],
+  filters: AuditFilterOptions
+): ActivityEntry[] {
+  const query = (filters.search ?? '').trim().toLowerCase();
+  const severity = filters.severity ?? 'all';
+  const room = filters.room ?? 'all';
+  const category = filters.category ?? 'all';
+  const status = filters.status ?? 'all';
+
+  return entries.filter((entry) => {
+    if (severity !== 'all' && entry.severity !== severity) return false;
+    if (room !== 'all' && entry.room !== room) return false;
+    if (category !== 'all' && entry.category !== category) return false;
+    if (status !== 'all' && getAuditEntryStatus(entry) !== status) return false;
+    if (query) {
+      const catLabel = AUDIT_CATEGORY_LABELS[entry.category] ?? entry.category;
+      const haystack = `${entry.id} ${entry.timestamp} ${entry.message} ${entry.reason} ${entry.room} ${entry.category} ${catLabel}`.toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+export function summarizeAuditEntries(entries: ActivityEntry[]): AuditSummary {
+  return entries.reduce<AuditSummary>(
+    (acc, entry) => {
+      acc.total += 1;
+      const status = getAuditEntryStatus(entry);
+      if (status === 'active-alert') acc.activeAlerts += 1;
+      if (status === 'resolved') acc.resolved += 1;
+      if (entry.severity === 'critical') acc.critical += 1;
+      else if (entry.severity === 'warning') acc.warnings += 1;
+      else if (entry.severity === 'info') acc.info += 1;
+      else if (entry.severity === 'success') acc.success += 1;
+      return acc;
+    },
+    {
+      total: 0,
+      activeAlerts: 0,
+      resolved: 0,
+      critical: 0,
+      warnings: 0,
+      info: 0,
+      success: 0,
+    }
+  );
+}
+
+function escapeCsvCell(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export function formatAuditCsv(entries: ActivityEntry[]): string {
+  const header = 'id,timestamp,severity,status,room,category,message,reason';
+  const rows = entries.map((entry) => {
+    const status = getAuditEntryStatus(entry);
+    return [
+      entry.id,
+      entry.timestamp,
+      entry.severity,
+      status,
+      entry.room,
+      entry.category,
+      entry.message,
+      entry.reason,
+    ]
+      .map((cell) => escapeCsvCell(String(cell)))
+      .join(',');
+  });
+  return [header, ...rows].join('\n');
 }
 
 export function getMediaDeviceLabel(device: MediaDevice): string {
@@ -1271,3 +1430,29 @@ export function getMediaSourceLabel(source: MediaSource): string {
 export function getMediaProfileLabel(profile: MediaProfile): string {
   return profile;
 }
+
+export function createInitialSmallAppliances(): import('../types/hestia').SmallAppliance[] {
+  return [
+    { id: 'sa-toaster', name: 'Toaster', mode: 'Bagel · 2-slice', watts: 1150, on: false },
+    { id: 'sa-coffee', name: 'Coffee Pot', mode: 'Keep Warm · 175°F', watts: 900, on: true },
+    { id: 'sa-airfryer', name: 'Air Fryer', mode: '390°F · 12 min', watts: 1500, on: false },
+    { id: 'sa-kettle', name: 'Electric Kettle', mode: '200°F · Tea', watts: 1200, on: false },
+    { id: 'sa-blender', name: 'Blender', mode: 'Smoothie Preset', watts: 650, on: false },
+    { id: 'sa-ricecooker', name: 'Rice Cooker', mode: 'Warm · Jasmine', watts: 450, on: false },
+  ];
+}
+
+export function computeSmallAppliancesSummary(
+  items: import('../types/hestia').SmallAppliance[]
+): { activeCount: number; totalWatts: number } {
+  let activeCount = 0;
+  let totalWatts = 0;
+  for (const item of items) {
+    if (item.on) {
+      activeCount += 1;
+      totalWatts += item.watts;
+    }
+  }
+  return { activeCount, totalWatts };
+}
+

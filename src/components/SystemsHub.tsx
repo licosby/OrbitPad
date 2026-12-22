@@ -96,6 +96,15 @@ export function SystemsHub({
   const totalWatts = computeTotalOutletWatts(visibleOutlets);
   const pipeHealth = computePipeHealthSummary(water.branches);
 
+  const evenGridClass = (count: number): string => {
+    if (count <= 1) return 'lg:grid-cols-1';
+    if (count === 2) return 'lg:grid-cols-2';
+    if (count === 3) return 'lg:grid-cols-3';
+    if (count === 5 || count === 10) return 'lg:grid-cols-5';
+    if (count === 6) return 'lg:grid-cols-3';
+    return 'lg:grid-cols-4';
+  };
+
   return (
     <section
       aria-label="Whole-Home Systems Control Hub"
@@ -177,7 +186,7 @@ export function SystemsHub({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${evenGridClass(visibleOutlets.length)}`}>
             {visibleOutlets.map((outlet) => (
               <div
                 key={outlet.id}
@@ -207,7 +216,7 @@ export function SystemsHub({
 
       {activeTab === 'appliances' && (
         <div role="tabpanel" aria-label="Smart Appliances">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${evenGridClass(visibleAppliances.length)}`}>
             {visibleAppliances.map((app) => (
               <div
                 key={app.id}
