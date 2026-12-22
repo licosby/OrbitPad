@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BellRing, ShieldAlert, ShieldCheck, Square } from 'lucide-react';
-import type { PerimeterView } from '../types/hestia';
+import { BellRing, HardDrive, ShieldAlert, ShieldCheck, Square, Volume2 } from 'lucide-react';
+import type { DoorbellStorageMode, PerimeterView } from '../types/hestia';
 import { ToggleSwitch } from './ToggleSwitch';
 
 interface PerimeterMonitorProps {
@@ -13,6 +13,13 @@ interface PerimeterMonitorProps {
   onStopSiren: () => void;
   nodeName: string;
   nightMode: boolean;
+  storageMode: DoorbellStorageMode;
+  onChangeStorageMode: (mode: DoorbellStorageMode) => void;
+  nvrServerHost: string;
+  nvrFreeTb: number;
+  nvrTotalTb: number;
+  lastChimeAt: string | null;
+  onTestDoorbellChime: () => void;
   highlighted: boolean;
   dimmed: boolean;
 }
@@ -29,6 +36,13 @@ export function PerimeterMonitor({
   onStopSiren,
   nodeName,
   nightMode,
+  storageMode,
+  onChangeStorageMode,
+  nvrServerHost,
+  nvrFreeTb,
+  nvrTotalTb,
+  lastChimeAt,
+  onTestDoorbellChime,
   highlighted,
   dimmed,
 }: PerimeterMonitorProps) {
@@ -117,8 +131,14 @@ export function PerimeterMonitor({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
-            Local Perimeter — RAM-Only View
+            Doorbell & Perimeter — No Cloud
           </h2>
+          <p className="font-mono text-[10.5px] text-taupe truncate">
+            {storageMode === 'nvr'
+              ? `Closed Server NVR (${nvrServerHost}) · ${nvrFreeTb.toFixed(1)}/${nvrTotalTb.toFixed(1)} TB free`
+              : 'RAM-Only Volatile Buffer · Zero Recording'}
+            {lastChimeAt ? ` · Last ring ${lastChimeAt}` : ''}
+          </p>
         </div>
 
         {/* View Toggle */}
@@ -185,7 +205,9 @@ export function PerimeterMonitor({
           <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[10px] font-mono text-white/95">
             <span className="rounded-md bg-charcoal/75 px-2 py-0.5 backdrop-blur-xs">
               {view === 'porch'
-                ? 'RAM-Only • Zero Recording'
+                ? storageMode === 'nvr'
+                  ? `Saved to Home Server • Encrypted RTSP`
+                  : 'RAM-Only • Zero Recording'
                 : 'LAN Isolated • 0.00 KB Egress'}
             </span>
             <span
@@ -216,11 +238,11 @@ export function PerimeterMonitor({
                 activeColor="pine"
               />
             </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-taupe">
+            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-taupe">
               {armed ? (
                 <>
                   <ShieldCheck className="h-3.5 w-3.5 text-pine shrink-0" />
-                  <span>Porch sensors active</span>
+                  <span>Doorbell & porch armed</span>
                 </>
               ) : (
                 <>
@@ -229,6 +251,48 @@ export function PerimeterMonitor({
                 </>
               )}
             </p>
+
+            {/* Closed Home Server NVR vs RAM-Only Selector */}
+            <div className="mt-2.5 flex flex-col gap-1.5 border-t border-stone-border/70 pt-2">
+              <div className="flex items-center gap-1 text-[10px] font-mono font-semibold text-taupe uppercase tracking-wide">
+                <HardDrive className="h-3 w-3 shrink-0" />
+                <span>Clip Storage</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-ivory border border-stone-border p-0.5">
+                <button
+                  type="button"
+                  onClick={() => onChangeStorageMode('nvr')}
+                  aria-pressed={storageMode === 'nvr'}
+                  className={`rounded-md py-1 text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                    storageMode === 'nvr'
+                      ? 'bg-pine text-white'
+                      : 'text-taupe hover:text-charcoal-ink'
+                  }`}
+                >
+                  Home NVR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeStorageMode('ram')}
+                  aria-pressed={storageMode === 'ram'}
+                  className={`rounded-md py-1 text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                    storageMode === 'ram'
+                      ? 'bg-charcoal text-white'
+                      : 'text-taupe hover:text-charcoal-ink'
+                  }`}
+                >
+                  RAM-Only
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={onTestDoorbellChime}
+                className="flex items-center justify-center gap-1 rounded-lg bg-ivory hover:bg-white border border-stone-border py-1 text-[10.5px] font-semibold text-charcoal-ink transition-colors cursor-pointer"
+              >
+                <Volume2 className="h-3 w-3 text-cobalt" />
+                <span>Test Chime</span>
+              </button>
+            </div>
           </div>
 
           {sirenActive ? (

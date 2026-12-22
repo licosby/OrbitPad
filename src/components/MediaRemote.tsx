@@ -73,7 +73,7 @@ export function MediaRemote({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
           <h2 className="text-[17px] font-bold tracking-tight text-charcoal-ink leading-snug">
-            TV & Soundbar — Universal Remote
+            TVs, Surround & Game Consoles
           </h2>
         </div>
 
@@ -93,8 +93,15 @@ export function MediaRemote({
 
       {/* Device Switcher + Source Input + Profile */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Active media device">
-          {(['TV', 'Soundbar', 'Streaming'] as MediaDevice[]).map((dev) => {
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Active media device or console">
+          {([
+            'Livingroom TV',
+            'Bedroom TV',
+            'Surround 5.1',
+            'PS5',
+            'Xbox',
+            'Switch',
+          ] as MediaDevice[]).map((dev) => {
             const active = activeDevice === dev;
             return (
               <button
@@ -102,7 +109,7 @@ export function MediaRemote({
                 type="button"
                 onClick={() => onSelectDevice(dev)}
                 aria-pressed={active}
-                className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-cobalt text-white shadow-xs'
                     : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
@@ -114,8 +121,8 @@ export function MediaRemote({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Media source input">
-          {(['HDMI 1', 'Optical', 'Local'] as MediaSource[]).map((src) => {
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Media source input">
+          {(['HDMI 1', 'HDMI 2', 'eARC', 'Optical', 'Local'] as MediaSource[]).map((src) => {
             const active = source === src;
             return (
               <button
@@ -123,7 +130,7 @@ export function MediaRemote({
                 type="button"
                 onClick={() => onSelectSource(src)}
                 aria-pressed={active}
-                className={`rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`rounded-full px-2.5 py-1 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                   active
                     ? 'bg-charcoal text-white border-charcoal'
                     : 'bg-ivory text-taupe border-stone-border hover:text-charcoal-ink'
@@ -150,7 +157,7 @@ export function MediaRemote({
 
           {/* Quick Sound Profile Selector */}
           <div className="hidden sm:flex items-center gap-1 shrink-0">
-            {(['Standard', 'Movie', 'Music'] as MediaProfile[]).map((p) => (
+            {(['Standard', 'Movie', 'Game', 'Music'] as MediaProfile[]).map((p) => (
               <button
                 key={p}
                 type="button"

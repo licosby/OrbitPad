@@ -2,28 +2,50 @@ export type RoomId =
   | 'All Home'
   | 'Livingroom'
   | 'Bedroom'
+  | 'Bedroom 2'
+  | 'Bedroom 3'
   | 'Library'
   | 'Bathroom'
   | 'Kitchen';
 
-export type IntercomRoom =
-  | 'All Rooms'
-  | 'Kitchen'
-  | 'Bedroom'
-  | 'Library'
-  | 'Porch';
+export type BedroomRoomId = 'Bedroom' | 'Bedroom 2' | 'Bedroom 3';
+
+export type CustomRoomType =
+  | 'bedroom'
+  | 'bathroom'
+  | 'living'
+  | 'kitchen'
+  | 'study'
+  | 'utility';
+
+export type IntercomRoom = string;
 
 export type LightingScene = 'Cooking' | 'Evening' | 'Night' | 'Custom';
 
-export type MediaDevice = 'TV' | 'Soundbar' | 'Streaming';
+export type MediaDevice =
+  | 'Livingroom TV'
+  | 'Bedroom TV'
+  | 'Surround 5.1'
+  | 'PS5'
+  | 'Xbox'
+  | 'Switch';
 
-export type MediaSource = 'HDMI 1' | 'Optical' | 'Local';
+export type MediaSource = 'HDMI 1' | 'HDMI 2' | 'eARC' | 'Optical' | 'Local';
 
-export type MediaProfile = 'Standard' | 'Movie' | 'Night' | 'Music';
+export type MediaProfile = 'Standard' | 'Movie' | 'Game' | 'Night' | 'Music';
 
 export type PowerRange = 'week' | 'year';
 
 export type PerimeterView = 'porch' | 'network';
+
+export type DoorbellStorageMode = 'ram' | 'nvr';
+
+export type SystemsTabId =
+  | 'outlets'
+  | 'appliances'
+  | 'pool'
+  | 'bridges'
+  | 'water';
 
 export type ActivitySeverity = 'info' | 'success' | 'warning' | 'critical';
 
@@ -44,7 +66,13 @@ export interface ActivityEntry {
     | 'lighting'
     | 'safety'
     | 'ai'
-    | 'network';
+    | 'network'
+    | 'fireplace'
+    | 'outlets'
+    | 'appliance'
+    | 'pool'
+    | 'water'
+    | 'hygiene';
   dismissible?: boolean;
   dismissed?: boolean;
 }
@@ -56,9 +84,95 @@ export interface MediaTrack {
   elapsedSec: number;
 }
 
+export type FireplaceLevel = 'Off' | 'Low' | 'Med' | 'High';
+
+export interface FireplaceState {
+  enabled: boolean;
+  level: FireplaceLevel;
+  surfaceTempF: number;
+  autoOffMinutes: number;
+  childLock: boolean;
+}
+
+export interface SmartOutlet {
+  id: string;
+  name: string;
+  room: SpecificRoomId;
+  on: boolean;
+  watts: number;
+  ratedWatts: number;
+  essential?: boolean;
+}
+
+export interface SmartAppliance {
+  id: string;
+  name: string;
+  room: SpecificRoomId;
+  on: boolean;
+  statusText: string;
+  ecoMode: boolean;
+  powerWatts: number;
+}
+
+export type StoveBurnerLevel = 'Off' | 'Simmer' | 'Med' | 'High';
+
+export interface StoveBurner {
+  id: string;
+  label: string;
+  level: StoveBurnerLevel;
+  tempF: number;
+}
+
+export interface HeatedPoolState {
+  heaterOn: boolean;
+  pumpOn: boolean;
+  spaJetsOn: boolean;
+  coverLocked: boolean;
+  currentTempF: number;
+  targetTempF: number; // bounded 76 - 104
+  warningMessage: string | null;
+  lightOn: boolean;
+  lightColor: string;
+  chlorinePpm: number;
+  phLevel: number;
+}
+
+export interface HueGoveeState {
+  hueBridgeConnected: boolean;
+  hueEnabled: boolean;
+  hueZonesActive: number;
+  goveeLanConnected: boolean;
+  goveeEnabled: boolean;
+  goveeZonesActive: number;
+  colorPreset: 'Warm 2700K' | 'Daylight' | 'Sunset' | 'Cobalt' | 'Pine' | 'Amber';
+  accentHex: string;
+  syncAllRooms: boolean;
+}
+
+export type PipeRiskLevel = 'Clear' | 'Watch' | 'Risk';
+
+export interface PipeBranchStatus {
+  id: string;
+  label: string;
+  room: SpecificRoomId;
+  flowPct: number; // 100 = completely clear
+  risk: PipeRiskLevel;
+  note: string;
+}
+
+export interface WaterDiagnosticsState {
+  pressurePsi: number;
+  flowGpm: number;
+  leakDetected: boolean;
+  autoShutoffArmed: boolean;
+  branches: PipeBranchStatus[];
+}
+
 export interface HomeState {
   nodeName: string;
   selectedRoom: RoomId;
+  activeCustomRoomId: string | null;
+  customRooms: CustomRoom[];
   micMute: boolean;
   localOverride: boolean;
   ispOutage: boolean;
@@ -76,6 +190,8 @@ export interface HomeState {
     warningMessage: string | null;
   };
 
+  fireplace: FireplaceState;
+
   fridge: {
     tempF: number;
     ecoMode: boolean;
@@ -84,6 +200,8 @@ export interface HomeState {
     thermalCutoffActive: boolean;
     thermalCutoffHoursRemaining: number;
   };
+
+  stoveBurners: StoveBurner[];
 
   intercom: {
     target: IntercomRoom;
@@ -97,6 +215,8 @@ export interface HomeState {
     scene: LightingScene;
   };
 
+  lightingBridges: HueGoveeState;
+
   safety: {
     frontDoorLocked: boolean;
     waterMainOpen: boolean;
@@ -108,6 +228,11 @@ export interface HomeState {
     armed: boolean;
     sirenActive: boolean;
     motionLabel: string;
+    storageMode: DoorbellStorageMode;
+    nvrServerHost: string;
+    nvrFreeTb: number;
+    nvrTotalTb: number;
+    lastChimeAt: string | null;
   };
 
   media: {
@@ -121,7 +246,99 @@ export interface HomeState {
     trackIndex: number;
   };
 
+  outlets: SmartOutlet[];
+  appliances: SmartAppliance[];
+  pool: HeatedPoolState;
+  water: WaterDiagnosticsState;
+  systemsTab: SystemsTabId;
+
   powerRange: PowerRange;
+
+  roomLighting: Record<SpecificRoomId, RoomLightingState>;
+
+  roomExtras: {
+    bedroom: BedroomUnitState;
+    extraBedrooms: Record<Exclude<BedroomRoomId, 'Bedroom'>, BedroomUnitState>;
+    library: {
+      deskLampEnabled: boolean;
+      deskLampLevel: number;
+      focusMode: boolean;
+      doNotDisturb: boolean;
+      humidityPct: number;
+    };
+    bathroom: BathroomUnitState;
+    kitchen: {
+      rangeHoodLevel: 'Off' | 'Low' | 'High';
+      dishwasherRunning: boolean;
+      underCabinetLight: boolean;
+    };
+  };
+}
+
+export interface BedroomUnitState {
+  wakeAlarmEnabled: boolean;
+  wakeAlarmTime: string;
+  blackoutMode: boolean;
+  whiteNoise: boolean;
+  ceilingFan: boolean;
+  humidityPct: number;
+  pm25: number;
+  co2Ppm: number;
+  vocIndex: number;
+  airPurifierOn: boolean;
+  closet: {
+    moisturePct: number;
+    dehumidifierOn: boolean;
+    doorClosed: boolean;
+  };
+}
+
+export interface BathroomUnitState {
+  mirrorDefogger: boolean;
+  towelWarmer: boolean;
+  exhaustFan: boolean;
+  humidityPct: number;
+  pressureHpa: number;
+  dewPointF: number;
+  toiletSensor: ToiletSensorState;
+  cleaningLog: BathroomCleaningItem[];
+}
+
+export interface CustomRoom {
+  id: string;
+  name: string;
+  type: CustomRoomType;
+  tempOffsetF: number;
+  humidityPct: number;
+  lighting: RoomLightingState;
+  outletOn: boolean;
+  outletWatts: number;
+  fanOn: boolean;
+  doorClosed: boolean;
+  bedroom?: BedroomUnitState;
+  bathroom?: BathroomUnitState;
+}
+
+export interface BathroomCleaningItem {
+  id: string;
+  label: string;
+  lastCleanedLabel: string;
+  daysAgo: number;
+}
+
+export interface ToiletSensorState {
+  bacteriaCfu: number; // Optical ATP / biofilm CFU per cm^2
+  uvSanitizing: boolean;
+  lastSanitizedLabel: string;
+  lidClosed: boolean;
+}
+
+export type SpecificRoomId = Exclude<RoomId, 'All Home'>;
+
+export interface RoomLightingState {
+  enabled: boolean;
+  brightness: number;
+  scene: LightingScene;
 }
 
 export type ParsedAction =
@@ -129,6 +346,16 @@ export type ParsedAction =
   | { type: 'SHUTTERS_ENABLE'; enabled: boolean }
   | { type: 'CLIMATE_SET'; temp: number }
   | { type: 'CLIMATE_AUTO'; enabled: boolean }
+  | { type: 'FIREPLACE_SET'; enabled: boolean; level?: FireplaceLevel }
+  | { type: 'POOL_TEMP'; temp: number }
+  | { type: 'POOL_HEATER'; enabled: boolean }
+  | { type: 'POOL_JETS'; enabled: boolean }
+  | { type: 'BRIDGE_COLOR'; preset: HueGoveeState['colorPreset']; hex: string }
+  | { type: 'BRIDGE_POWER'; brand: 'hue' | 'govee' | 'both'; enabled: boolean }
+  | { type: 'OUTLET_ALL_NONESSENTIAL'; on: boolean }
+  | { type: 'STOVE_ALL_OFF' }
+  | { type: 'DOORBELL_STORAGE'; mode: DoorbellStorageMode }
+  | { type: 'WATER_DIAGNOSTIC_CHECK' }
   | { type: 'MEDIA_POWER'; enabled: boolean }
   | { type: 'MEDIA_DEVICE'; device: MediaDevice }
   | { type: 'MEDIA_SOURCE'; source: MediaSource }
@@ -179,4 +406,6 @@ export type DeviceCardId =
   | 'lighting'
   | 'safety'
   | 'media'
-  | 'perimeter';
+  | 'perimeter'
+  | 'fireplace'
+  | 'stove';

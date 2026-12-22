@@ -1,15 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityLog } from './components/ActivityLog';
+import { AddRoomModal } from './components/AddRoomModal';
+import { AllRoomsStrip } from './components/AllRoomsStrip';
+import { CustomRoomPanel } from './components/CustomRoomPanel';
 import { DeviceGrid } from './components/DeviceGrid';
 import { LocalCommandBar } from './components/LocalCommandBar';
 import { MediaRemote } from './components/MediaRemote';
 import { PerimeterMonitor } from './components/PerimeterMonitor';
 import { PowerChart } from './components/PowerChart';
+import { RoomExtras } from './components/RoomExtras';
+import { RoomHeader } from './components/RoomHeader';
+import { SystemsHub } from './components/SystemsHub';
 import { TopNav } from './components/TopNav';
 import type {
   ActivityEntry,
+  BathroomUnitState,
+  BedroomUnitState,
   CommandParseResult,
+  CustomRoom,
+  CustomRoomType,
+  DoorbellStorageMode,
+  FireplaceLevel,
   HomeState,
+  HueGoveeState,
   IntercomRoom,
   LightingScene,
   MediaDevice,
@@ -18,20 +31,35 @@ import type {
   ModelStatusPayload,
   ParsedAction,
   RoomId,
+  SpecificRoomId,
+  StoveBurnerLevel,
+  SystemsTabId,
 } from './types/hestia';
 import {
+  buildAllIntercomTargets,
   clampShutter,
   clampVolume,
+  createCustomRoom,
+  createDefaultBedroomState,
   createInitialActivityLog,
+  createInitialAppliances,
+  createInitialBathroomCleaningLog,
+  createInitialOutlets,
+  createInitialPipeBranches,
+  createInitialStoveBurners,
   evaluateClimateRequest,
+  evaluatePoolTempRequest,
+  filterActivityForRoom,
   formatClockNow,
   getSceneBrightness,
   isDeviceInRoom,
   MEDIA_PLAYLIST,
   parseLocalCommand,
+  ROOM_METADATA,
 } from './utils/hestiaEngine';
 
 const NODE_STORAGE_KEY = 'orbitpad_node_name';
+const CUSTOM_ROOMS_STORAGE_KEY = 'orbitpad_custom_rooms_v1';
 
 function loadInitialNodeName(): string {
   try {
@@ -43,9 +71,22 @@ function loadInitialNodeName(): string {
   return 'Hearth Node';
 }
 
+function loadInitialCustomRooms(): CustomRoom[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_ROOMS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CustomRoom[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 const INITIAL_STATE: HomeState = {
   nodeName: 'Hearth Node',
   selectedRoom: 'All Home',
+  activeCustomRoomId: null,
+  customRooms: [],
   micMute: false,
   localOverride: false,
   ispOutage: false,
@@ -60,6 +101,13 @@ const INITIAL_STATE: HomeState = {
     autoComfort: true,
     warningMessage: null,
   },
+  fireplace: {
+    enabled: false,
+    level: 'Off',
+    surfaceTempF: 74,
+    autoOffMinutes: 90,
+    childLock: false,
+  },
   fridge: {
     tempF: 37,
     ecoMode: true,
@@ -68,6 +116,7 @@ const INITIAL_STATE: HomeState = {
     thermalCutoffActive: true,
     thermalCutoffHoursRemaining: 3.0,
   },
+  stoveBurners: createInitialStoveBurners(),
   intercom: {
     target: 'All Rooms',
     lastPageAt: null,
@@ -77,6 +126,17 @@ const INITIAL_STATE: HomeState = {
     enabled: true,
     brightness: 65,
     scene: 'Evening',
+  },
+  lightingBridges: {
+    hueBridgeConnected: true,
+    hueEnabled: true,
+    hueZonesActive: 5,
+    goveeLanConnected: true,
+    goveeEnabled: true,
+    goveeZonesActive: 3,
+    colorPreset: 'Warm 2700K',
+    accentHex: '#F4C97A',
+    syncAllRooms: true,
   },
   safety: {
     frontDoorLocked: true,
@@ -88,25 +148,127 @@ const INITIAL_STATE: HomeState = {
     armed: true,
     sirenActive: false,
     motionLabel: 'Clear',
+    storageMode: 'nvr',
+    nvrServerHost: '192.168.1.40',
+    nvrFreeTb: 2.4,
+    nvrTotalTb: 4.0,
+    lastChimeAt: null,
   },
   media: {
-    activeDevice: 'TV',
+    activeDevice: 'Surround 5.1',
     power: true,
-    source: 'HDMI 1',
-    profile: 'Standard',
+    source: 'eARC',
+    profile: 'Movie',
     playing: true,
     volume: 68,
     muted: false,
     trackIndex: 0,
   },
+  outlets: createInitialOutlets(),
+  appliances: createInitialAppliances(),
+  pool: {
+    heaterOn: true,
+    pumpOn: true,
+    spaJetsOn: false,
+    coverLocked: true,
+    currentTempF: 84,
+    targetTempF: 86,
+    warningMessage: null,
+    lightOn: true,
+    lightColor: '#2B59C3',
+    chlorinePpm: 2.2,
+    phLevel: 7.4,
+  },
+  water: {
+    pressurePsi: 58,
+    flowGpm: 0.4,
+    leakDetected: false,
+    autoShutoffArmed: true,
+    branches: createInitialPipeBranches(),
+  },
+  systemsTab: 'outlets',
   powerRange: 'year',
+  roomLighting: {
+    Livingroom: { enabled: true, brightness: 65, scene: 'Evening' },
+    Bedroom: { enabled: true, brightness: 28, scene: 'Night' },
+    'Bedroom 2': { enabled: false, brightness: 45, scene: 'Evening' },
+    'Bedroom 3': { enabled: true, brightness: 60, scene: 'Evening' },
+    Library: { enabled: true, brightness: 82, scene: 'Custom' },
+    Bathroom: { enabled: false, brightness: 70, scene: 'Evening' },
+    Kitchen: { enabled: true, brightness: 95, scene: 'Cooking' },
+  },
+  roomExtras: {
+    bedroom: {
+      wakeAlarmEnabled: true,
+      wakeAlarmTime: '6:45',
+      blackoutMode: true,
+      whiteNoise: false,
+      ceilingFan: false,
+      humidityPct: 48,
+      pm25: 4,
+      co2Ppm: 580,
+      vocIndex: 68,
+      airPurifierOn: true,
+      closet: {
+        moisturePct: 46,
+        dehumidifierOn: false,
+        doorClosed: true,
+      },
+    },
+    extraBedrooms: {
+      'Bedroom 2': createDefaultBedroomState({
+        humidityPct: 46,
+        pm25: 5,
+        co2Ppm: 510,
+        vocIndex: 58,
+        closet: { moisturePct: 48, dehumidifierOn: false, doorClosed: true },
+      }),
+      'Bedroom 3': createDefaultBedroomState({
+        humidityPct: 51,
+        pm25: 6,
+        co2Ppm: 620,
+        vocIndex: 72,
+        whiteNoise: true,
+        closet: { moisturePct: 53, dehumidifierOn: false, doorClosed: true },
+      }),
+    },
+    library: {
+      deskLampEnabled: true,
+      deskLampLevel: 85,
+      focusMode: true,
+      doNotDisturb: true,
+      humidityPct: 44,
+    },
+    bathroom: {
+      mirrorDefogger: false,
+      towelWarmer: true,
+      exhaustFan: false,
+      humidityPct: 52,
+      pressureHpa: 1013,
+      dewPointF: 54,
+      toiletSensor: {
+        bacteriaCfu: 18,
+        uvSanitizing: false,
+        lastSanitizedLabel: '6h ago',
+        lidClosed: true,
+      },
+      cleaningLog: createInitialBathroomCleaningLog(),
+    },
+    kitchen: {
+      rangeHoodLevel: 'Low',
+      dishwasherRunning: false,
+      underCabinetLight: true,
+    },
+  },
 };
 
 export default function App() {
   const [state, setState] = useState<HomeState>(() => ({
     ...INITIAL_STATE,
     nodeName: loadInitialNodeName(),
+    customRooms: loadInitialCustomRooms(),
   }));
+  const [addRoomOpen, setAddRoomOpen] = useState(false);
   const [activity, setActivity] = useState<ActivityEntry[]>(() =>
     createInitialActivityLog()
   );
@@ -235,7 +397,7 @@ export default function App() {
   }, []);
 
   const handleSetShutters = useCallback(
-    (position: number, sourceLabel = 'manual adjustment') => {
+    (position: number, sourceLabel = 'manual adjustment', commitLog = true) => {
       const clamped = clampShutter(position);
       setState((prev) => ({
         ...prev,
@@ -246,13 +408,15 @@ export default function App() {
           manualLockActive: true,
         },
       }));
-      appendLog(
-        `Window shutters set to ${clamped}%`,
-        `Override via ${sourceLabel} locked out auto-glare adjustments for today.`,
-        'info',
-        'shutters',
-        'Livingroom'
-      );
+      if (commitLog) {
+        appendLog(
+          `Window shutters set to ${clamped}%`,
+          `Override via ${sourceLabel} locked out auto-glare adjustments for today.`,
+          'info',
+          'shutters',
+          'Livingroom'
+        );
+      }
     },
     [appendLog]
   );
@@ -379,6 +543,154 @@ export default function App() {
       'success',
       'safety',
       'All Home'
+    );
+  }, [appendLog]);
+
+  const handleSetFireplaceLevel = useCallback(
+    (level: FireplaceLevel) => {
+      const enabled = level !== 'Off';
+      const surfaceTempF =
+        level === 'High' ? 142 : level === 'Med' ? 118 : level === 'Low' ? 96 : 74;
+      setState((prev) => ({
+        ...prev,
+        fireplace: { ...prev.fireplace, enabled, level, surfaceTempF },
+      }));
+      appendLog(
+        enabled ? `Fireplace set to ${level}` : 'Fireplace turned off',
+        enabled
+          ? `Glass monitor tracking ${surfaceTempF}°F with ${INITIAL_STATE.fireplace.autoOffMinutes}m auto-off timer.`
+          : 'Main valve closed; pilot standing ready.',
+        'info',
+        'fireplace',
+        'Livingroom'
+      );
+    },
+    [appendLog]
+  );
+
+  const handleCycleBurner = useCallback(
+    (id: string, nextLevel: StoveBurnerLevel) => {
+      const tempMap: Record<StoveBurnerLevel, number> = {
+        Off: 78,
+        Simmer: 185,
+        Med: 295,
+        High: 410,
+      };
+      setState((prev) => ({
+        ...prev,
+        stoveBurners: prev.stoveBurners.map((b) =>
+          b.id === id ? { ...b, level: nextLevel, tempF: tempMap[nextLevel] } : b
+        ),
+      }));
+      appendLog(
+        `Stove burner ${id.toUpperCase()} set to ${nextLevel}`,
+        `Surface sensor updated to ${tempMap[nextLevel]}°F under 3h thermal guard.`,
+        nextLevel === 'High' ? 'warning' : 'info',
+        'kitchen',
+        'Kitchen'
+      );
+    },
+    [appendLog]
+  );
+
+  const handleStoveAllOff = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      stoveBurners: prev.stoveBurners.map((b) => ({
+        ...b,
+        level: 'Off',
+        tempF: 78,
+      })),
+    }));
+    appendLog(
+      'All stove burners shut off',
+      'Local relay disengaged all cooktop zones immediately.',
+      'success',
+      'kitchen',
+      'Kitchen'
+    );
+  }, [appendLog]);
+
+  const handleStepPoolTemp = useCallback(
+    (nextTemp: number) => {
+      const check = evaluatePoolTempRequest(nextTemp);
+      if (!check.allowed) {
+        setState((prev) => ({
+          ...prev,
+          pool: { ...prev.pool, warningMessage: check.warning },
+        }));
+        appendLog(
+          `Blocked pool heater request (${Math.round(nextTemp)}°F)`,
+          check.warning ?? 'Pool safety limit enforced.',
+          'warning',
+          'pool',
+          'All Home'
+        );
+        return;
+      }
+      setState((prev) => ({
+        ...prev,
+        pool: {
+          ...prev.pool,
+          targetTempF: check.clampedTemp,
+          warningMessage: null,
+        },
+      }));
+      appendLog(
+        `Heated pool target set to ${check.clampedTemp}°F`,
+        'Bounded between 76°F–104°F on local pool controller.',
+        'info',
+        'pool',
+        'All Home'
+      );
+    },
+    [appendLog]
+  );
+
+  const handleSimulatePipeClog = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      water: {
+        ...prev.water,
+        pressurePsi: 49,
+        flowGpm: 1.9,
+        branches: prev.water.branches.map((b) =>
+          b.id === 'pipe-kitchen'
+            ? {
+                ...b,
+                flowPct: 38,
+                risk: 'Risk',
+                note: 'Sharp pressure drop & slow drain detected — possible clog',
+              }
+            : b
+        ),
+      },
+    }));
+    appendLog(
+      'Pipe Clog Risk detected: Kitchen Drain',
+      'Acoustic drain sensor recorded 38% flow rate & 49 PSI drop. Inspect trap before running dishwasher.',
+      'warning',
+      'water',
+      'Kitchen'
+    );
+  }, [appendLog]);
+
+  const handleClearPipeDiagnostics = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      water: {
+        ...prev.water,
+        pressurePsi: 58,
+        flowGpm: 0.4,
+        branches: createInitialPipeBranches(),
+      },
+    }));
+    appendLog(
+      'Pipe diagnostics cleared',
+      'Water main pressure restored to 58 PSI nominal.',
+      'success',
+      'water',
+      'Bathroom'
     );
   }, [appendLog]);
 
@@ -552,6 +864,98 @@ export default function App() {
             case 'ISP_OUTAGE':
               next = { ...next, ispOutage: action.active };
               break;
+            case 'FIREPLACE_SET': {
+              const lvl = action.level ?? (action.enabled ? 'Med' : 'Off');
+              next = {
+                ...next,
+                fireplace: {
+                  ...next.fireplace,
+                  enabled: action.enabled,
+                  level: lvl,
+                  surfaceTempF:
+                    lvl === 'High' ? 142 : lvl === 'Med' ? 118 : lvl === 'Low' ? 96 : 74,
+                },
+              };
+              break;
+            }
+            case 'POOL_TEMP':
+              next = {
+                ...next,
+                pool: {
+                  ...next.pool,
+                  heaterOn: true,
+                  targetTempF: action.temp,
+                  warningMessage: null,
+                },
+              };
+              break;
+            case 'POOL_HEATER':
+              next = {
+                ...next,
+                pool: { ...next.pool, heaterOn: action.enabled },
+              };
+              break;
+            case 'POOL_JETS':
+              next = {
+                ...next,
+                pool: { ...next.pool, spaJetsOn: action.enabled },
+              };
+              break;
+            case 'BRIDGE_COLOR':
+              next = {
+                ...next,
+                lightingBridges: {
+                  ...next.lightingBridges,
+                  hueEnabled: true,
+                  goveeEnabled: true,
+                  colorPreset: action.preset,
+                  accentHex: action.hex,
+                },
+              };
+              break;
+            case 'BRIDGE_POWER':
+              next = {
+                ...next,
+                lightingBridges: {
+                  ...next.lightingBridges,
+                  hueEnabled:
+                    action.brand === 'hue' || action.brand === 'both'
+                      ? action.enabled
+                      : next.lightingBridges.hueEnabled,
+                  goveeEnabled:
+                    action.brand === 'govee' || action.brand === 'both'
+                      ? action.enabled
+                      : next.lightingBridges.goveeEnabled,
+                },
+              };
+              break;
+            case 'OUTLET_ALL_NONESSENTIAL':
+              next = {
+                ...next,
+                outlets: next.outlets.map((o) =>
+                  o.essential ? o : { ...o, on: action.on, watts: action.on ? o.watts : 0 }
+                ),
+              };
+              break;
+            case 'STOVE_ALL_OFF':
+              next = {
+                ...next,
+                stoveBurners: next.stoveBurners.map((b) => ({
+                  ...b,
+                  level: 'Off',
+                  tempF: 78,
+                })),
+              };
+              break;
+            case 'DOORBELL_STORAGE':
+              next = {
+                ...next,
+                perimeter: { ...next.perimeter, storageMode: action.mode },
+              };
+              break;
+            case 'WATER_DIAGNOSTIC_CHECK':
+              next = { ...next, systemsTab: 'water' };
+              break;
           }
         }
         return next;
@@ -656,7 +1060,119 @@ export default function App() {
     [appendLog, handleApplyActions, state.micMute]
   );
 
-  const isAll = state.selectedRoom === 'All Home';
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CUSTOM_ROOMS_STORAGE_KEY,
+        JSON.stringify(state.customRooms)
+      );
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, [state.customRooms]);
+
+  const activeCustomRoom = state.activeCustomRoomId
+    ? state.customRooms.find((r) => r.id === state.activeCustomRoomId) ?? null
+    : null;
+  const isAll = !activeCustomRoom && state.selectedRoom === 'All Home';
+  const intercomTargets = buildAllIntercomTargets(state.customRooms);
+
+  const handleAddCustomRoom = useCallback(
+    (name: string, type: CustomRoomType) => {
+      setState((prev) => {
+        const created = createCustomRoom(
+          name,
+          type,
+          prev.customRooms.map((r) => r.id)
+        );
+        if (!created) return prev;
+        appendLog(
+          `Added room: ${created.name}`,
+          `Configured local ${type} profile on console panel.`,
+          'success',
+          'network',
+          'All Home'
+        );
+        return {
+          ...prev,
+          customRooms: [...prev.customRooms, created],
+          activeCustomRoomId: created.id,
+        };
+      });
+    },
+    [appendLog]
+  );
+
+  const handleDeleteCustomRoom = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const removed = prev.customRooms.find((r) => r.id === id);
+        if (removed) {
+          appendLog(
+            `Removed room: ${removed.name}`,
+            'Deleted custom room profile from local console storage.',
+            'info',
+            'network',
+            'All Home'
+          );
+        }
+        return {
+          ...prev,
+          customRooms: prev.customRooms.filter((r) => r.id !== id),
+          activeCustomRoomId:
+            prev.activeCustomRoomId === id ? null : prev.activeCustomRoomId,
+          selectedRoom:
+            prev.activeCustomRoomId === id ? 'All Home' : prev.selectedRoom,
+        };
+      });
+    },
+    [appendLog]
+  );
+
+  const handleUpdateCustomRoom = useCallback(
+    (id: string, patch: Partial<CustomRoom>, logMsg?: string) => {
+      setState((prev) => ({
+        ...prev,
+        customRooms: prev.customRooms.map((r) =>
+          r.id === id ? { ...r, ...patch } : r
+        ),
+      }));
+      if (logMsg) {
+        appendLog(logMsg, 'Updated locally on custom room console.', 'info', 'lighting', 'All Home');
+      }
+    },
+    [appendLog]
+  );
+
+  const handleUpdateCustomBedroom = useCallback(
+    (id: string, patch: Partial<BedroomUnitState>, logMsg: string) => {
+      setState((prev) => ({
+        ...prev,
+        customRooms: prev.customRooms.map((r) =>
+          r.id === id && r.bedroom
+            ? { ...r, bedroom: { ...r.bedroom, ...patch } }
+            : r
+        ),
+      }));
+      appendLog(logMsg, 'Updated locally in custom bedroom console.', 'info', 'climate', 'All Home');
+    },
+    [appendLog]
+  );
+
+  const handleUpdateCustomBathroom = useCallback(
+    (id: string, patch: Partial<BathroomUnitState>, logMsg: string) => {
+      setState((prev) => ({
+        ...prev,
+        customRooms: prev.customRooms.map((r) =>
+          r.id === id && r.bathroom
+            ? { ...r, bathroom: { ...r.bathroom, ...patch } }
+            : r
+        ),
+      }));
+      appendLog(logMsg, 'Updated locally in custom bathroom console.', 'info', 'hygiene', 'All Home');
+    },
+    [appendLog]
+  );
 
   return (
     <div className="min-h-screen w-full bg-putty text-charcoal-ink">
@@ -664,8 +1180,21 @@ export default function App() {
         {/* 1. Top Pill Navigation Bar */}
         <TopNav
           selectedRoom={state.selectedRoom}
+          customRoomActive={Boolean(activeCustomRoom)}
           onSelectRoom={(room) =>
-            setState((prev) => ({ ...prev, selectedRoom: room }))
+            setState((prev) => ({
+              ...prev,
+              selectedRoom: room,
+              activeCustomRoomId: null,
+              systemsTab:
+                room === 'Bathroom'
+                  ? 'water'
+                  : room === 'Kitchen'
+                  ? 'appliances'
+                  : room === 'Livingroom'
+                  ? 'bridges'
+                  : prev.systemsTab,
+            }))
           }
           nodeName={state.nodeName}
           onChangeNodeName={handleChangeNodeName}
@@ -711,72 +1240,530 @@ export default function App() {
           ispOutage={state.ispOutage}
         />
 
+        {/* Compact All-Rooms Access Bar — every room (3+ bedrooms, baths, custom rooms) 1-tap away */}
+        <AllRoomsStrip
+          state={state}
+          onSelectRoom={(room) =>
+            setState((prev) => ({
+              ...prev,
+              selectedRoom: room,
+              activeCustomRoomId: null,
+              systemsTab:
+                room === 'Bathroom'
+                  ? 'water'
+                  : room === 'Kitchen'
+                  ? 'appliances'
+                  : room === 'Livingroom'
+                  ? 'bridges'
+                  : prev.systemsTab,
+            }))
+          }
+          onSelectCustomRoom={(id) =>
+            setState((prev) => ({ ...prev, activeCustomRoomId: id }))
+          }
+          onOpenAddRoom={() => setAddRoomOpen(true)}
+        />
+
         <main className="flex flex-col gap-3">
-          {/* 2. Top Row (2-Column Split: Activity Log + Local Perimeter) */}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 items-stretch">
-            <ActivityLog
-              entries={activity}
-              onDismissEntry={handleDismissActivity}
-              localOverride={state.localOverride}
-            />
-            <PerimeterMonitor
-              view={state.perimeter.view}
-              onChangeView={(view) =>
+          {activeCustomRoom ? (
+            <CustomRoomPanel
+              room={activeCustomRoom}
+              roomTempF={state.climate.currentTemp + activeCustomRoom.tempOffsetF}
+              waterPressurePsi={state.water.pressurePsi}
+              onBackHome={() =>
                 setState((prev) => ({
                   ...prev,
-                  perimeter: { ...prev.perimeter, view },
+                  activeCustomRoomId: null,
+                  selectedRoom: 'All Home',
                 }))
               }
-              armed={state.perimeter.armed}
-              onToggleArmed={(armed) => {
+              onDeleteRoom={handleDeleteCustomRoom}
+              onUpdateRoom={handleUpdateCustomRoom}
+              onUpdateCustomBedroom={handleUpdateCustomBedroom}
+              onUpdateCustomBathroom={handleUpdateCustomBathroom}
+              onMarkCustomBathroomCleaned={(roomId, itemId) => {
                 setState((prev) => ({
                   ...prev,
-                  perimeter: { ...prev.perimeter, armed },
+                  customRooms: prev.customRooms.map((r) => {
+                    if (r.id !== roomId || !r.bathroom) return r;
+                    return {
+                      ...r,
+                      bathroom: {
+                        ...r.bathroom,
+                        cleaningLog: r.bathroom.cleaningLog.map((item) =>
+                          item.id === itemId
+                            ? { ...item, lastCleanedLabel: 'Just now', daysAgo: 0 }
+                            : item
+                        ),
+                        toiletSensor: itemId.startsWith('clean-toilet')
+                          ? {
+                              ...r.bathroom.toiletSensor,
+                              bacteriaCfu: 4,
+                              lastSanitizedLabel: 'Just now',
+                            }
+                          : r.bathroom.toiletSensor,
+                      },
+                    };
+                  }),
                 }));
                 appendLog(
-                  armed ? 'Exterior perimeter armed' : 'Exterior perimeter disarmed',
-                  armed
-                    ? 'Local porch sensors watching for motion (RAM-only, zero recording).'
-                    : 'Switched to passive local chime.',
-                  armed ? 'success' : 'info',
-                  'perimeter',
-                  'Livingroom'
-                );
-              }}
-              sirenActive={state.perimeter.sirenActive}
-              onTriggerSiren={() => {
-                setState((prev) => ({
-                  ...prev,
-                  perimeter: { ...prev.perimeter, sirenActive: true },
-                }));
-                appendLog(
-                  'Local siren activated',
-                  'Confirmed via 2-second intentional hold safety gesture.',
-                  'critical',
-                  'perimeter',
+                  `${activeCustomRoom.name} fixture marked cleaned`,
+                  'Local hygiene maintenance log updated.',
+                  'success',
+                  'hygiene',
                   'All Home'
                 );
               }}
-              onStopSiren={() => {
+              onRunCustomToiletUv={(roomId) => {
                 setState((prev) => ({
                   ...prev,
-                  perimeter: { ...prev.perimeter, sirenActive: false },
+                  customRooms: prev.customRooms.map((r) =>
+                    r.id === roomId && r.bathroom
+                      ? {
+                          ...r,
+                          bathroom: {
+                            ...r.bathroom,
+                            toiletSensor: {
+                              ...r.bathroom.toiletSensor,
+                              bacteriaCfu: 4,
+                              uvSanitizing: false,
+                              lastSanitizedLabel: 'Just now',
+                              lidClosed: true,
+                            },
+                          },
+                        }
+                      : r
+                  ),
                 }));
                 appendLog(
-                  'Local siren silenced',
-                  'Disarmed manually from wall console.',
-                  'info',
-                  'perimeter',
+                  `${activeCustomRoom.name} toilet UV-C sanitize complete`,
+                  'Optical ATP reading dropped to 4 CFU/cm² (Optimal).',
+                  'success',
+                  'hygiene',
                   'All Home'
                 );
               }}
-              nodeName={state.nodeName}
-              nightMode={
-                state.lighting.enabled && state.lighting.scene === 'Night'
-              }
-              highlighted={!isAll && isDeviceInRoom('perimeter', state.selectedRoom)}
-              dimmed={!isAll && !isDeviceInRoom('perimeter', state.selectedRoom)}
+              onTestCustomToiletBacteria={(roomId) => {
+                setState((prev) => ({
+                  ...prev,
+                  customRooms: prev.customRooms.map((r) => {
+                    if (r.id !== roomId || !r.bathroom) return r;
+                    const high = r.bathroom.toiletSensor.bacteriaCfu >= 50;
+                    return {
+                      ...r,
+                      bathroom: {
+                        ...r.bathroom,
+                        toiletSensor: {
+                          ...r.bathroom.toiletSensor,
+                          bacteriaCfu: high ? 14 : 88,
+                        },
+                      },
+                    };
+                  }),
+                }));
+              }}
             />
+          ) : (
+          <>
+          {/* Dedicated Room Console Banner when a specific room tab is selected */}
+          {!isAll && (
+            <RoomHeader
+              room={state.selectedRoom as SpecificRoomId}
+              roomTempF={
+                state.climate.currentTemp +
+                ROOM_METADATA[state.selectedRoom as SpecificRoomId].tempOffsetF
+              }
+              lightsOn={
+                state.roomLighting[state.selectedRoom as SpecificRoomId].enabled
+              }
+              brightness={
+                state.roomLighting[state.selectedRoom as SpecificRoomId].brightness
+              }
+              onBackHome={() =>
+                setState((prev) => ({ ...prev, selectedRoom: 'All Home' }))
+              }
+              onQuickScene={(room) => {
+                setState((prev) => {
+                  if (room === 'Livingroom') {
+                    return {
+                      ...prev,
+                      shutters: { ...prev.shutters, enabled: true, position: 45, manualLockActive: true },
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Livingroom: { enabled: true, brightness: 55, scene: 'Evening' },
+                      },
+                      media: {
+                        ...prev.media,
+                        power: true,
+                        activeDevice: 'Surround 5.1',
+                        source: 'eARC',
+                        profile: 'Movie',
+                      },
+                      fireplace: {
+                        ...prev.fireplace,
+                        enabled: true,
+                        level: 'Low',
+                        surfaceTempF: 96,
+                      },
+                    };
+                  }
+                  if (room === 'Bedroom') {
+                    return {
+                      ...prev,
+                      shutters: { ...prev.shutters, enabled: true, position: 0, manualLockActive: true },
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Bedroom: { enabled: true, brightness: 15, scene: 'Night' },
+                      },
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        bedroom: { ...prev.roomExtras.bedroom, blackoutMode: true, whiteNoise: true },
+                      },
+                    };
+                  }
+                  if (room === 'Bedroom 2' || room === 'Bedroom 3') {
+                    return {
+                      ...prev,
+                      shutters: { ...prev.shutters, enabled: true, position: 0, manualLockActive: true },
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        [room]: { enabled: true, brightness: 18, scene: 'Night' },
+                      },
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        extraBedrooms: {
+                          ...prev.roomExtras.extraBedrooms,
+                          [room]: {
+                            ...prev.roomExtras.extraBedrooms[room],
+                            blackoutMode: true,
+                            whiteNoise: true,
+                          },
+                        },
+                      },
+                    };
+                  }
+                  if (room === 'Library') {
+                    return {
+                      ...prev,
+                      shutters: { ...prev.shutters, enabled: true, position: 70, manualLockActive: true },
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Library: { enabled: true, brightness: 85, scene: 'Custom' },
+                      },
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        library: { ...prev.roomExtras.library, deskLampEnabled: true, deskLampLevel: 95, focusMode: true, doNotDisturb: true },
+                      },
+                    };
+                  }
+                  if (room === 'Bathroom') {
+                    return {
+                      ...prev,
+                      roomLighting: {
+                        ...prev.roomLighting,
+                        Bathroom: { enabled: true, brightness: 80, scene: 'Evening' },
+                      },
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        bathroom: { ...prev.roomExtras.bathroom, mirrorDefogger: true, towelWarmer: true, exhaustFan: true, humidityPct: 48 },
+                      },
+                    };
+                  }
+                  // Kitchen
+                  return {
+                    ...prev,
+                    roomLighting: {
+                      ...prev.roomLighting,
+                      Kitchen: { enabled: true, brightness: 95, scene: 'Cooking' },
+                    },
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      kitchen: { ...prev.roomExtras.kitchen, rangeHoodLevel: 'High', underCabinetLight: true },
+                    },
+                  };
+                });
+                appendLog(
+                  `${ROOM_METADATA[room].quickActionLabel} activated`,
+                  `Applied tailored local scene presets to ${ROOM_METADATA[room].title}.`,
+                  'success',
+                  'lighting',
+                  room
+                );
+              }}
+            />
+          )}
+
+          {/* 2. Top Row (Filtered Activity Log + Perimeter in All Home / Livingroom, or Room Extras) */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 items-stretch">
+            <ActivityLog
+              entries={filterActivityForRoom(activity, state.selectedRoom)}
+              onDismissEntry={handleDismissActivity}
+              localOverride={state.localOverride}
+              scopeLabel={isAll ? undefined : state.selectedRoom}
+            />
+            {isAll || state.selectedRoom === 'Livingroom' ? (
+              <PerimeterMonitor
+                view={state.perimeter.view}
+                onChangeView={(view) =>
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, view },
+                  }))
+                }
+                armed={state.perimeter.armed}
+                onToggleArmed={(armed) => {
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, armed },
+                  }));
+                  appendLog(
+                    armed ? 'Exterior perimeter armed' : 'Exterior perimeter disarmed',
+                    armed
+                      ? 'Local porch sensors watching for motion (RAM-only, zero recording).'
+                      : 'Switched to passive local chime.',
+                    armed ? 'success' : 'info',
+                    'perimeter',
+                    'Livingroom'
+                  );
+                }}
+                sirenActive={state.perimeter.sirenActive}
+                onTriggerSiren={() => {
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, sirenActive: true },
+                  }));
+                  appendLog(
+                    'Local siren activated',
+                    'Confirmed via 2-second intentional hold safety gesture.',
+                    'critical',
+                    'perimeter',
+                    'All Home'
+                  );
+                }}
+                onStopSiren={() => {
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, sirenActive: false },
+                  }));
+                  appendLog(
+                    'Local siren silenced',
+                    'Disarmed manually from wall console.',
+                    'info',
+                    'perimeter',
+                    'All Home'
+                  );
+                }}
+                nodeName={state.nodeName}
+                nightMode={
+                  state.selectedRoom === 'Livingroom'
+                    ? state.roomLighting.Livingroom.enabled &&
+                      state.roomLighting.Livingroom.scene === 'Night'
+                    : state.lighting.enabled && state.lighting.scene === 'Night'
+                }
+                storageMode={state.perimeter.storageMode}
+                onChangeStorageMode={(mode: DoorbellStorageMode) => {
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, storageMode: mode },
+                  }));
+                  appendLog(
+                    mode === 'nvr'
+                      ? `Doorbell clips routing to Closed Home Server (${state.perimeter.nvrServerHost})`
+                      : 'Doorbell switched to RAM-Only (zero recording)',
+                    'Zero cloud account or subscription required.',
+                    'success',
+                    'perimeter',
+                    'Livingroom'
+                  );
+                }}
+                nvrServerHost={state.perimeter.nvrServerHost}
+                nvrFreeTb={state.perimeter.nvrFreeTb}
+                nvrTotalTb={state.perimeter.nvrTotalTb}
+                lastChimeAt={state.perimeter.lastChimeAt}
+                onTestDoorbellChime={() => {
+                  const now = formatClockNow();
+                  setState((prev) => ({
+                    ...prev,
+                    perimeter: { ...prev.perimeter, lastChimeAt: now },
+                  }));
+                  appendLog(
+                    'Doorbell chime tested',
+                    state.perimeter.storageMode === 'nvr'
+                      ? `Saved 10s snapshot to Closed Home Server (${state.perimeter.nvrServerHost}).`
+                      : 'Live RAM preview shown; zero clip saved.',
+                    'info',
+                    'perimeter',
+                    'Livingroom'
+                  );
+                }}
+                highlighted={false}
+                dimmed={false}
+              />
+            ) : (
+              <RoomExtras
+                room={state.selectedRoom as Exclude<SpecificRoomId, 'Livingroom'>}
+                extras={state.roomExtras}
+                bathroomTempF={state.climate.currentTemp + ROOM_METADATA.Bathroom.tempOffsetF}
+                waterPressurePsi={state.water.pressurePsi}
+                stoveBurners={state.stoveBurners}
+                thermalCutoffHoursRemaining={state.fridge.thermalCutoffHoursRemaining}
+                onCycleBurner={handleCycleBurner}
+                onStoveAllOff={handleStoveAllOff}
+                onMarkBathroomCleaned={(id) => {
+                  const target = state.roomExtras.bathroom.cleaningLog.find((c) => c.id === id);
+                  setState((prev) => ({
+                    ...prev,
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      bathroom: {
+                        ...prev.roomExtras.bathroom,
+                        cleaningLog: prev.roomExtras.bathroom.cleaningLog.map((item) =>
+                          item.id === id
+                            ? { ...item, lastCleanedLabel: 'Just now', daysAgo: 0 }
+                            : item
+                        ),
+                        toiletSensor:
+                          id === 'clean-toilet'
+                            ? {
+                                ...prev.roomExtras.bathroom.toiletSensor,
+                                bacteriaCfu: 4,
+                                lastSanitizedLabel: 'Just now',
+                              }
+                            : prev.roomExtras.bathroom.toiletSensor,
+                      },
+                    },
+                  }));
+                  appendLog(
+                    `${target?.label ?? 'Bathroom fixture'} marked cleaned`,
+                    id === 'clean-toilet'
+                      ? 'Optical ATP toilet sensor reset to 4 CFU/cm² (Optimal).'
+                      : 'Local hygiene maintenance log updated.',
+                    'success',
+                    'hygiene',
+                    'Bathroom'
+                  );
+                }}
+                onRunToiletUvSanitize={() => {
+                  setState((prev) => ({
+                    ...prev,
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      bathroom: {
+                        ...prev.roomExtras.bathroom,
+                        toiletSensor: {
+                          ...prev.roomExtras.bathroom.toiletSensor,
+                          bacteriaCfu: 4,
+                          uvSanitizing: false,
+                          lastSanitizedLabel: 'Just now',
+                          lidClosed: true,
+                        },
+                      },
+                    },
+                  }));
+                  appendLog(
+                    'Toilet UV-C sanitize cycle complete',
+                    'Optical ATP reading dropped to 4 CFU/cm² (Optimal) with lid closed.',
+                    'success',
+                    'hygiene',
+                    'Bathroom'
+                  );
+                }}
+                onTestToiletBacteria={() => {
+                  setState((prev) => {
+                    const high = prev.roomExtras.bathroom.toiletSensor.bacteriaCfu >= 50;
+                    const nextCfu = high ? 18 : 88;
+                    appendLog(
+                      high
+                        ? 'Toilet bacteria sensor re-scanned: 18 CFU/cm²'
+                        : 'Elevated bacteria reading: 88 CFU/cm²',
+                      high
+                        ? 'Biofilm returned within normal hygienic range.'
+                        : 'Optical ATP sensor recommends UV-C sanitize or manual clean.',
+                      high ? 'success' : 'warning',
+                      'hygiene',
+                      'Bathroom'
+                    );
+                    return {
+                      ...prev,
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        bathroom: {
+                          ...prev.roomExtras.bathroom,
+                          toiletSensor: {
+                            ...prev.roomExtras.bathroom.toiletSensor,
+                            bacteriaCfu: nextCfu,
+                          },
+                        },
+                      },
+                    };
+                  });
+                }}
+                onUpdateBedroom={(patch, logMsg) => {
+                  const room = state.selectedRoom;
+                  setState((prev) => {
+                    if (room === 'Bedroom 2' || room === 'Bedroom 3') {
+                      return {
+                        ...prev,
+                        roomExtras: {
+                          ...prev.roomExtras,
+                          extraBedrooms: {
+                            ...prev.roomExtras.extraBedrooms,
+                            [room]: {
+                              ...prev.roomExtras.extraBedrooms[room],
+                              ...patch,
+                            },
+                          },
+                        },
+                      };
+                    }
+                    return {
+                      ...prev,
+                      roomExtras: {
+                        ...prev.roomExtras,
+                        bedroom: { ...prev.roomExtras.bedroom, ...patch },
+                      },
+                    };
+                  });
+                  appendLog(
+                    logMsg,
+                    `Updated locally in ${room === 'Bedroom 2' || room === 'Bedroom 3' ? room : 'Primary Bedroom'} console.`,
+                    'info',
+                    'climate',
+                    room === 'Bedroom 2' || room === 'Bedroom 3' ? room : 'Bedroom'
+                  );
+                }}
+                onUpdateLibrary={(patch, logMsg) => {
+                  setState((prev) => ({
+                    ...prev,
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      library: { ...prev.roomExtras.library, ...patch },
+                    },
+                  }));
+                  appendLog(logMsg, 'Updated locally in Library console.', 'info', 'lighting', 'Library');
+                }}
+                onUpdateBathroom={(patch, logMsg) => {
+                  setState((prev) => ({
+                    ...prev,
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      bathroom: { ...prev.roomExtras.bathroom, ...patch },
+                    },
+                  }));
+                  appendLog(logMsg, 'Updated locally in Bathroom console.', 'info', 'safety', 'Bathroom');
+                }}
+                onUpdateKitchen={(patch, logMsg) => {
+                  setState((prev) => ({
+                    ...prev,
+                    roomExtras: {
+                      ...prev.roomExtras,
+                      kitchen: { ...prev.roomExtras.kitchen, ...patch },
+                    },
+                  }));
+                  appendLog(logMsg, 'Updated locally in Kitchen console.', 'info', 'kitchen', 'Kitchen');
+                }}
+              />
+            )}
           </div>
 
           {/* 3. Middle Row — Universal Remote Device Grid + Room Intercom */}
@@ -813,6 +1800,23 @@ export default function App() {
                 'info',
                 'climate',
                 'All Home'
+              );
+            }}
+            onToggleFireplaceEnabled={(enabled) =>
+              handleSetFireplaceLevel(enabled ? 'Med' : 'Off')
+            }
+            onSelectFireplaceLevel={handleSetFireplaceLevel}
+            onToggleFireplaceChildLock={(childLock) => {
+              setState((prev) => ({
+                ...prev,
+                fireplace: { ...prev.fireplace, childLock },
+              }));
+              appendLog(
+                `Fireplace child lock ${childLock ? 'engaged' : 'released'}`,
+                'Hardware igniter lock updated locally.',
+                'info',
+                'fireplace',
+                'Livingroom'
               );
             }}
             onToggleFridgeEco={(enabled) => {
@@ -860,6 +1864,8 @@ export default function App() {
                 'Kitchen'
               );
             }}
+            onStoveAllOff={handleStoveAllOff}
+            intercomTargets={intercomTargets}
             onSelectIntercomTarget={(room: IntercomRoom) =>
               setState((prev) => ({
                 ...prev,
@@ -883,41 +1889,89 @@ export default function App() {
               );
             }}
             onToggleLighting={(enabled) => {
-              setState((prev) => ({
-                ...prev,
-                lighting: { ...prev.lighting, enabled },
-              }));
+              setState((prev) => {
+                if (prev.selectedRoom === 'All Home') {
+                  return {
+                    ...prev,
+                    lighting: { ...prev.lighting, enabled },
+                  };
+                }
+                const room = prev.selectedRoom;
+                return {
+                  ...prev,
+                  roomLighting: {
+                    ...prev.roomLighting,
+                    [room]: { ...prev.roomLighting[room], enabled },
+                  },
+                };
+              });
               appendLog(
-                enabled ? 'Lighting turned on' : 'Lighting turned off',
-                `Scene ${state.lighting.scene} at ${state.lighting.brightness}%.`,
+                enabled
+                  ? `${state.selectedRoom === 'All Home' ? 'Lighting' : `${state.selectedRoom} lights`} turned on`
+                  : `${state.selectedRoom === 'All Home' ? 'Lighting' : `${state.selectedRoom} lights`} turned off`,
+                'Local dimmer switch updated over LAN bridge.',
                 'info',
                 'lighting'
               );
             }}
             onSetLightingBrightness={(brightness) => {
-              setState((prev) => ({
-                ...prev,
-                lighting: {
-                  ...prev.lighting,
-                  enabled: true,
-                  brightness,
-                  scene: 'Custom',
-                },
-              }));
+              setState((prev) => {
+                if (prev.selectedRoom === 'All Home') {
+                  return {
+                    ...prev,
+                    lighting: {
+                      ...prev.lighting,
+                      enabled: true,
+                      brightness,
+                      scene: 'Custom',
+                    },
+                  };
+                }
+                const room = prev.selectedRoom;
+                return {
+                  ...prev,
+                  roomLighting: {
+                    ...prev.roomLighting,
+                    [room]: {
+                      ...prev.roomLighting[room],
+                      enabled: true,
+                      brightness,
+                      scene: 'Custom',
+                    },
+                  },
+                };
+              });
             }}
             onSelectLightingScene={(scene: LightingScene) => {
               const brightness = getSceneBrightness(scene);
-              setState((prev) => ({
-                ...prev,
-                lighting: {
-                  ...prev.lighting,
-                  enabled: true,
-                  scene,
-                  brightness,
-                },
-              }));
+              setState((prev) => {
+                if (prev.selectedRoom === 'All Home') {
+                  return {
+                    ...prev,
+                    lighting: {
+                      ...prev.lighting,
+                      enabled: true,
+                      scene,
+                      brightness,
+                    },
+                  };
+                }
+                const room = prev.selectedRoom;
+                return {
+                  ...prev,
+                  roomLighting: {
+                    ...prev.roomLighting,
+                    [room]: {
+                      ...prev.roomLighting[room],
+                      enabled: true,
+                      scene,
+                      brightness,
+                    },
+                  },
+                };
+              });
               appendLog(
-                `Lighting scene: ${scene} (${brightness}%)`,
+                `${state.selectedRoom === 'All Home' ? 'Lighting' : state.selectedRoom} scene: ${scene} (${brightness}%)`,
                 'Warm dimmer curve applied locally over LAN bridge.',
                 'info',
                 'lighting'
@@ -955,8 +2009,179 @@ export default function App() {
             onResetFireRule={handleResetFireRule}
           />
 
-          {/* 4. Bottom Row (2-Column Split: Power Chart + TV & Soundbar Remote) */}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 items-stretch">
+          {/* 3b. Whole-Home Systems Hub (Outlets, Appliances, Heated Pool, Philips Hue & Govee, Water & Pipes) */}
+          <SystemsHub
+            activeTab={state.systemsTab}
+            onSelectTab={(tab: SystemsTabId) =>
+              setState((prev) => ({ ...prev, systemsTab: tab }))
+            }
+            selectedRoom={state.selectedRoom}
+            outlets={state.outlets}
+            appliances={state.appliances}
+            pool={state.pool}
+            bridges={state.lightingBridges}
+            water={state.water}
+            waterMainOpen={state.safety.waterMainOpen}
+            onToggleOutlet={(id) => {
+              setState((prev) => {
+                const target = prev.outlets.find((o) => o.id === id);
+                if (!target) return prev;
+                const nextOn = !target.on;
+                appendLog(
+                  `${target.name} outlet ${nextOn ? 'ON' : 'OFF'}`,
+                  nextOn ? 'Power relay closed locally.' : 'Zero-watt standby relay cutoff.',
+                  'info',
+                  'outlets',
+                  target.room
+                );
+                return {
+                  ...prev,
+                  outlets: prev.outlets.map((o) =>
+                    o.id === id
+                      ? { ...o, on: nextOn, watts: nextOn ? (o.id === 'out-espresso' ? 1100 : Math.max(18, o.watts || 45)) : 0 }
+                      : o
+                  ),
+                };
+              });
+            }}
+            onCutNonEssentialOutlets={() => {
+              setState((prev) => ({
+                ...prev,
+                outlets: prev.outlets.map((o) =>
+                  o.essential ? o : { ...o, on: false, watts: 0 }
+                ),
+              }));
+              appendLog(
+                'Cut non-essential smart outlets',
+                'Protected lines (Fridge, GFCI, Pool Pump) stayed energized.',
+                'warning',
+                'outlets',
+                'All Home'
+              );
+            }}
+            onToggleAppliance={(id) => {
+              setState((prev) => {
+                const app = prev.appliances.find((a) => a.id === id);
+                if (!app) return prev;
+                const nextOn = !app.on;
+                appendLog(
+                  `${app.name} ${nextOn ? 'started' : 'stopped'}`,
+                  `Local smart appliance control in ${app.room}.`,
+                  'info',
+                  'appliance',
+                  app.room
+                );
+                return {
+                  ...prev,
+                  appliances: prev.appliances.map((a) =>
+                    a.id === id
+                      ? {
+                          ...a,
+                          on: nextOn,
+                          powerWatts: nextOn
+                            ? a.id === 'app-purifier'
+                              ? 28
+                              : a.id === 'app-oven'
+                              ? 1850
+                              : a.id === 'app-dryer'
+                              ? 920
+                              : 450
+                            : 0,
+                        }
+                      : a
+                  ),
+                };
+              });
+            }}
+            onStepPoolTemp={handleStepPoolTemp}
+            onUpdatePool={(patch, logMsg) => {
+              setState((prev) => ({
+                ...prev,
+                pool: { ...prev.pool, ...patch },
+              }));
+              appendLog(logMsg, 'Updated locally on pool controller.', 'info', 'pool', 'All Home');
+            }}
+            onToggleBridgeBrand={(brand, enabled) => {
+              setState((prev) => ({
+                ...prev,
+                lightingBridges: {
+                  ...prev.lightingBridges,
+                  hueEnabled: brand === 'hue' ? enabled : prev.lightingBridges.hueEnabled,
+                  goveeEnabled: brand === 'govee' ? enabled : prev.lightingBridges.goveeEnabled,
+                },
+              }));
+              appendLog(
+                `${brand === 'hue' ? 'Philips Hue Bridge' : 'Govee LAN Strips'} ${enabled ? 'enabled' : 'turned off'}`,
+                'Local LAN command sent with zero cloud account.',
+                'info',
+                'lighting',
+                'All Home'
+              );
+            }}
+            onSelectBridgePreset={(preset: HueGoveeState['colorPreset'], hex: string) => {
+              setState((prev) => ({
+                ...prev,
+                lightingBridges: {
+                  ...prev.lightingBridges,
+                  hueEnabled: true,
+                  goveeEnabled: true,
+                  colorPreset: preset,
+                  accentHex: hex,
+                },
+              }));
+              appendLog(
+                `Hue & Govee color synced: ${preset}`,
+                'Broadcast over local REST / UDP 4003 to connected zones.',
+                'info',
+                'lighting',
+                'All Home'
+              );
+            }}
+            onToggleBridgeSync={(syncAllRooms) => {
+              setState((prev) => ({
+                ...prev,
+                lightingBridges: { ...prev.lightingBridges, syncAllRooms },
+              }));
+            }}
+            onSimulatePipeClog={handleSimulatePipeClog}
+            onClearPipeDiagnostics={handleClearPipeDiagnostics}
+            onToggleWaterAutoShutoff={(autoShutoffArmed) => {
+              setState((prev) => ({
+                ...prev,
+                water: { ...prev.water, autoShutoffArmed },
+              }));
+              appendLog(
+                `Water leak auto-shutoff ${autoShutoffArmed ? 'armed' : 'disarmed'}`,
+                'Main valve watch updated on local plumbing sensor.',
+                autoShutoffArmed ? 'success' : 'warning',
+                'water',
+                'Bathroom'
+              );
+            }}
+            onToggleWaterMain={(open) => {
+              setState((prev) => ({
+                ...prev,
+                safety: { ...prev.safety, waterMainOpen: open },
+                water: {
+                  ...prev.water,
+                  pressurePsi: open ? 58 : 0,
+                  flowGpm: open ? 0.4 : 0.0,
+                },
+              }));
+              appendLog(
+                open ? 'Water Main valve opened' : 'Water Main valve shut off',
+                open ? 'Normal 58 PSI supply pressure restored.' : 'Supply isolated locally.',
+                open ? 'info' : 'warning',
+                'water',
+                'All Home'
+              );
+            }}
+          />
+
+          {/* 4. Bottom Row (Power Chart in All Home; TVs, Surround & Consoles in All Home / Livingroom / Bedroom) */}
+          {(isAll || isDeviceInRoom('media', state.selectedRoom)) && (
+          <div className={`grid grid-cols-1 gap-3 ${isAll ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} items-stretch`}>
+            {isAll && (
             <PowerChart
               range={state.powerRange}
               onChangeRange={(powerRange) =>
@@ -978,6 +2203,7 @@ export default function App() {
                 );
               }}
             />
+            )}
 
             <MediaRemote
               activeDevice={state.media.activeDevice}
@@ -1087,10 +2313,13 @@ export default function App() {
                 }))
               }
               trackIndex={state.media.trackIndex}
-              highlighted={!isAll && isDeviceInRoom('media', state.selectedRoom)}
-              dimmed={!isAll && !isDeviceInRoom('media', state.selectedRoom)}
+              highlighted={false}
+              dimmed={false}
             />
           </div>
+          )}
+          </>
+          )}
         </main>
 
         {/* 5. Docked Bottom Bar — Hugging Face Local Command Bar */}
@@ -1100,6 +2329,12 @@ export default function App() {
           micMute={state.micMute}
           modelStatus={modelStatus}
           onLoadModels={handleLoadModels}
+        />
+
+        <AddRoomModal
+          open={addRoomOpen}
+          onClose={() => setAddRoomOpen(false)}
+          onAddRoom={handleAddCustomRoom}
         />
       </div>
     </div>

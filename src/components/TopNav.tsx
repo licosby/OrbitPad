@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Check, Lock, Mic, MicOff, Pencil, ShieldCheck, ShieldOff } from 'lucide-react';
-import { ROOM_TABS } from '../utils/hestiaEngine';
+import { PRIMARY_NAV_TABS } from '../utils/hestiaEngine';
 import type { RoomId } from '../types/hestia';
 import { OrbitLogo } from './OrbitLogo';
 
 interface TopNavProps {
   selectedRoom: RoomId;
+  customRoomActive?: boolean;
   onSelectRoom: (room: RoomId) => void;
   nodeName: string;
   onChangeNodeName: (name: string) => void;
@@ -18,6 +19,7 @@ interface TopNavProps {
 
 export function TopNav({
   selectedRoom,
+  customRoomActive = false,
   onSelectRoom,
   nodeName,
   onChangeNodeName,
@@ -69,8 +71,14 @@ export function TopNav({
           aria-label="Room filter"
           className="flex items-center gap-1 overflow-x-auto pb-0.5 xl:pb-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {ROOM_TABS.map((room) => {
-            const active = selectedRoom === room;
+          {PRIMARY_NAV_TABS.map((room) => {
+            const isBedGroup =
+              room === 'Bedroom' &&
+              (selectedRoom === 'Bedroom' ||
+                selectedRoom === 'Bedroom 2' ||
+                selectedRoom === 'Bedroom 3');
+            const active = !customRoomActive && (selectedRoom === room || isBedGroup);
+            const label = room === 'Bedroom' ? 'Bedrooms' : room;
             return (
               <button
                 key={room}
@@ -83,7 +91,7 @@ export function TopNav({
                     : 'text-[#DDD7CD] hover:bg-[#313633] hover:text-white'
                 }`}
               >
-                {room}
+                {label}
               </button>
             );
           })}

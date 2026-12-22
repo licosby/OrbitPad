@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Droplets,
@@ -9,27 +10,41 @@ import {
   ThermometerSnowflake,
   Unlock,
 } from 'lucide-react';
-import type { HomeState, IntercomRoom, LightingScene, RoomId } from '../types/hestia';
+import type {
+  FireplaceLevel,
+  HomeState,
+  IntercomRoom,
+  LightingScene,
+  RoomId,
+} from '../types/hestia';
 import {
   CLIMATE_MAX,
   CLIMATE_MIN,
+  computePipeHealthSummary,
+  getShutterDetentHit,
   getShutterPresetLabel,
   isDeviceInRoom,
 } from '../utils/hestiaEngine';
+import { FireplaceCard } from './FireplaceCard';
 import { RoomIntercom } from './RoomIntercom';
 import { ToggleSwitch } from './ToggleSwitch';
 
 interface DeviceGridProps {
   state: HomeState;
   selectedRoom: RoomId;
-  onSetShutters: (position: number, sourceLabel?: string) => void;
+  onSetShutters: (position: number, sourceLabel?: string, commitLog?: boolean) => void;
   onToggleShuttersEnabled: (enabled: boolean) => void;
   onStepClimate: (nextTemp: number) => void;
   onToggleClimateAuto: (enabled: boolean) => void;
+  onToggleFireplaceEnabled: (enabled: boolean) => void;
+  onSelectFireplaceLevel: (level: FireplaceLevel) => void;
+  onToggleFireplaceChildLock: (locked: boolean) => void;
   onToggleFridgeEco: (enabled: boolean) => void;
   onToggleFridgeControl: (enabled: boolean) => void;
   onToggleFridgeDoorAjar: () => void;
   onResetThermalCutoff: () => void;
+  onStoveAllOff: () => void;
+  intercomTargets?: IntercomRoom[];
   onSelectIntercomTarget: (room: IntercomRoom) => void;
   onCompleteIntercomPage: (room: IntercomRoom, durationSec: number) => void;
   onToggleLighting: (enabled: boolean) => void;
@@ -48,10 +63,15 @@ export function DeviceGrid({
   onToggleShuttersEnabled,
   onStepClimate,
   onToggleClimateAuto,
+  onToggleFireplaceEnabled,
+  onSelectFireplaceLevel,
+  onToggleFireplaceChildLock,
   onToggleFridgeEco,
   onToggleFridgeControl,
   onToggleFridgeDoorAjar,
   onResetThermalCutoff,
+  onStoveAllOff,
+  intercomTargets,
   onSelectIntercomTarget,
   onCompleteIntercomPage,
   onToggleLighting,
@@ -63,31 +83,142 @@ export function DeviceGrid({
   onResetFireRule,
 }: DeviceGridProps) {
   const isAll = selectedRoom === 'All Home';
-  const match = (id: Parameters<typeof isDeviceInRoom>[0]) => ({
-    highlighted: !isAll && isDeviceInRoom(id, selectedRoom),
-    dimmed: !isAll && !isDeviceInRoom(id, selectedRoom),
+  const match = (_id: Parameters<typeof isDeviceInRoom>[0]) => ({
+    highlighted: false,
+    dimmed: false,
   });
 
   const shutterPct = state.shutters.position;
   const shutterStyle = {
     background: `linear-gradient(to right, #2B59C3 0%, #2B59C3 ${shutterPct}%, #DDD7CD ${shutterPct}%, #DDD7CD 100%)`,
   };
-  const lightPct = state.lighting.enabled ? state.lighting.brightness : 0;
+  const [isDraggingShutter, setIsDraggingShutter] = useState(false);
+  const [detentPulse, setDetentPulse] = useState<'none' | 'minor' | 'major'>('none');
+  const [rippleKey, setRippleKey] = useState(0);
+  const [readoutPopKey, setReadoutPopKey] = useState(0);
+  const dragStartPosRef = useRef<number | null>(null);
+  const lastPosRef = useRef<number>(state.shutters.position);
+  const detentTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    lastPosRef.current = state.shutters.position;
+  }, [state.shutters.position]);
+
+  useEffect(() => {
+    return () => {
+      if (detentTimerRef.current !== null) {
+        window.clearTimeout(detentTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerShutterHaptic = (level: 'minor' | 'major') => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(level === 'major' ? 14 : 5);
+      }
+    } catch {
+      // Ignore haptic API restrictions on unsupported devices
+    }
+
+    setDetentPulse(level);
+    if (level === 'major') {
+      setRippleKey((k) => k + 1);
+      setReadoutPopKey((k) => k + 1);
+    }
+    if (detentTimerRef.current !== null) {
+      window.clearTimeout(detentTimerRef.current);
+    }
+    detentTimerRef.current = window.setTimeout(() => {
+      setDetentPulse('none');
+    }, level === 'major' ? 260 : 140);
+  };
+
+  const handleShutterDragChange = (nextVal: number) => {
+    const hit = getShutterDetentHit(lastPosRef.current, nextVal);
+    if (hit) {
+      triggerShutterHaptic(hit.level);
+    }
+    lastPosRef.current = nextVal;
+    if (dragStartPosRef.current === null) {
+      dragStartPosRef.current = state.shutters.position;
+    }
+    onSetShutters(nextVal, 'manual slider', false);
+  };
+
+  const handleShutterDragEnd = () => {
+    if (isDraggingShutter) {
+      setIsDraggingShutter(false);
+    }
+    if (dragStartPosRef.current !== null) {
+      const moved = dragStartPosRef.current !== lastPosRef.current;
+      dragStartPosRef.current = null;
+      if (moved) {
+        triggerShutterHaptic('minor');
+        onSetShutters(lastPosRef.current, 'manual slider', true);
+      }
+    }
+  };
+
+  const activeLighting =
+    selectedRoom === 'All Home'
+      ? state.lighting
+      : state.roomLighting[selectedRoom];
+  const lightPct = activeLighting.enabled ? activeLighting.brightness : 0;
   const lightStyle = {
     background: `linear-gradient(to right, #2B59C3 0%, #2B59C3 ${lightPct}%, #DDD7CD ${lightPct}%, #DDD7CD 100%)`,
   };
+  const thumbPercentStyle = {
+    left: `calc(${shutterPct}% + ${(12 - shutterPct * 0.24).toFixed(2)}px)`,
+  };
+
+  const show = (id: Parameters<typeof isDeviceInRoom>[0]) =>
+    isAll || isDeviceInRoom(id, selectedRoom);
+
+  const primaryIds: Array<Parameters<typeof isDeviceInRoom>[0]> = [
+    'shutters',
+    'climate',
+    'fridge',
+    'intercom',
+  ];
+  const visiblePrimaryCount = primaryIds.filter(show).length;
+  const primaryGridCols =
+    visiblePrimaryCount >= 4
+      ? 'xl:grid-cols-4'
+      : visiblePrimaryCount === 3
+      ? 'xl:grid-cols-3'
+      : visiblePrimaryCount === 2
+      ? 'xl:grid-cols-2'
+      : 'xl:grid-cols-1';
+
+  const showLighting = show('lighting');
+  const showSafety = show('safety');
+  const showFireplace = show('fireplace');
+  const secondaryCount = [showLighting, showSafety, showFireplace].filter(Boolean).length;
+  const secondaryGridCols =
+    secondaryCount === 3
+      ? 'xl:grid-cols-3 lg:grid-cols-2'
+      : secondaryCount === 2
+      ? 'lg:grid-cols-2'
+      : 'lg:grid-cols-1';
+  const activeBurners = state.stoveBurners.filter((b) => b.level !== 'Off');
+  const pipeHealth = computePipeHealthSummary(state.water.branches);
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Primary 4-Card Universal Device Row */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4 items-stretch">
+      {/* Primary Universal Device Row (filtered to selected room) */}
+      {visiblePrimaryCount > 0 && (
+      <div className={`grid grid-cols-1 gap-3 md:grid-cols-2 ${primaryGridCols} items-stretch`}>
         {/* 1. Window Shutters */}
+        {show('shutters') && (
         <article
           aria-label="Window Shutters"
-          className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
-            match('shutters').highlighted
-              ? 'border-cobalt ring-2 ring-cobalt/20'
-              : 'border-stone-border'
+          className={`flex flex-col justify-between rounded-2xl bg-ivory border p-4.5 transition-all duration-200 ${
+            isDraggingShutter
+              ? 'border-cobalt/70 ring-2 ring-cobalt/20 shadow-[0_8px_26px_-8px_rgba(43,89,195,0.28)]'
+              : match('shutters').highlighted
+              ? 'border-cobalt ring-2 ring-cobalt/20 shadow-[var(--shadow-card)]'
+              : 'border-stone-border shadow-[var(--shadow-card)]'
           } ${match('shutters').dimmed ? 'opacity-55' : 'opacity-100'}`}
         >
           <div>
@@ -107,16 +238,22 @@ export function DeviceGrid({
 
             {/* Visual Louvered Shutter Preview + Large Readout */}
             <div className="mt-3 flex items-center gap-3.5">
-              <ShutterPreview position={state.shutters.position} enabled={state.shutters.enabled} />
+              <ShutterPreview
+                position={state.shutters.position}
+                enabled={state.shutters.enabled}
+                isDragging={isDraggingShutter}
+                isSettling={detentPulse === 'major'}
+              />
               <div className="min-w-0">
-                <div className="text-[28px] font-bold tracking-tight text-charcoal-ink tabular-nums leading-none">
+                <div
+                  key={readoutPopKey}
+                  className={`text-[28px] font-bold tracking-tight text-charcoal-ink tabular-nums leading-none origin-left ${
+                    readoutPopKey > 0 ? 'shutter-readout-pop' : ''
+                  }`}
+                >
                   {state.shutters.position}%{' '}
                   <span className="text-[19px] font-semibold text-taupe">
-                    {state.shutters.position === 0
-                      ? 'Closed'
-                      : state.shutters.position === 100
-                      ? 'Open'
-                      : 'Open'}
+                    {state.shutters.position === 0 ? 'Closed' : 'Open'}
                   </span>
                 </div>
                 <p className="mt-1.5 text-[11.5px] font-mono text-taupe">
@@ -125,11 +262,43 @@ export function DeviceGrid({
               </div>
             </div>
 
-            {/* Slider */}
-            <div className="mt-4">
+            {/* Slider with live haptic detent ticks, ripple ring & floating tooltip */}
+            <div className="relative mt-6 mb-1">
               <label htmlFor="shutter-slider" className="sr-only">
                 Window shutter openness percentage
               </label>
+
+              {/* Floating live value badge while dragging */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute -top-6.5 z-20 -translate-x-1/2 rounded-full bg-charcoal px-2 py-0.5 font-mono text-[10px] font-semibold text-white shadow-md whitespace-nowrap transition-all duration-150 ${
+                  isDraggingShutter
+                    ? 'opacity-100 scale-100 translate-y-0'
+                    : 'opacity-0 scale-90 translate-y-1'
+                }`}
+                style={{
+                  left: `clamp(22px, calc(${shutterPct}% + ${(12 - shutterPct * 0.24).toFixed(2)}px), calc(100% - 22px))`,
+                }}
+              >
+                {state.shutters.position <= 5
+                  ? `${state.shutters.position}% · Closed`
+                  : state.shutters.position >= 95
+                  ? `${state.shutters.position}% · Open`
+                  : state.shutters.position >= 45 && state.shutters.position <= 65
+                  ? `${state.shutters.position}% · Tilt`
+                  : `${state.shutters.position}%`}
+              </div>
+
+              {/* Major detent ripple ring */}
+              {rippleKey > 0 && (
+                <span
+                  key={rippleKey}
+                  aria-hidden="true"
+                  className="pointer-events-none shutter-ripple-ring absolute top-[11px] h-7 w-7 rounded-full border-2 border-cobalt/70"
+                  style={thumbPercentStyle}
+                />
+              )}
+
               <input
                 id="shutter-slider"
                 type="range"
@@ -137,15 +306,67 @@ export function DeviceGrid({
                 max={100}
                 value={state.shutters.position}
                 disabled={!state.shutters.enabled}
-                onChange={(e) => onSetShutters(Number(e.target.value), 'manual slider')}
-                className="orbit-slider"
+                data-dragging={isDraggingShutter ? 'true' : 'false'}
+                onPointerDown={() => {
+                  if (!state.shutters.enabled) return;
+                  dragStartPosRef.current = state.shutters.position;
+                  setIsDraggingShutter(true);
+                  triggerShutterHaptic('minor');
+                }}
+                onPointerUp={handleShutterDragEnd}
+                onPointerCancel={handleShutterDragEnd}
+                onTouchEnd={handleShutterDragEnd}
+                onKeyUp={handleShutterDragEnd}
+                onBlur={handleShutterDragEnd}
+                onChange={(e) => handleShutterDragChange(Number(e.target.value))}
+                className={`orbit-slider shutter-slider relative z-10 ${
+                  isDraggingShutter ? 'is-dragging' : ''
+                } ${detentPulse === 'major' ? 'detent-pulse' : ''}`}
                 style={shutterStyle}
               />
+
+              {/* Precisely aligned tactile detent notches */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none relative mt-1.5 h-6"
+              >
+                {[
+                  { pct: 0, label: '0%', align: 'left-0 translate-x-0 items-start' },
+                  { pct: 55, label: 'Tilt', align: '-translate-x-1/2 items-center' },
+                  { pct: 100, label: '100%', align: 'right-0 translate-x-0 items-end' },
+                ].map((mark) => {
+                  const snapped = Math.abs(state.shutters.position - mark.pct) <= 4;
+                  const exactLeft =
+                    mark.pct === 55
+                      ? { left: `calc(55% + ${(12 - 55 * 0.24).toFixed(2)}px)` }
+                      : undefined;
+                  return (
+                    <span
+                      key={mark.pct}
+                      className={`absolute top-0 flex flex-col gap-0.5 ${mark.align}`}
+                      style={exactLeft}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full transition-all duration-150 ${
+                          snapped ? 'bg-cobalt scale-125' : 'bg-stone-border'
+                        } ${mark.pct === 0 ? 'ml-1.5' : mark.pct === 100 ? 'mr-1.5' : ''}`}
+                      />
+                      <span
+                        className={`font-mono text-[9.5px] leading-none transition-colors ${
+                          snapped ? 'text-cobalt font-semibold' : 'text-taupe/80'
+                        }`}
+                      >
+                        {mark.label}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {/* Preset Pills + Enable Toggle */}
-          <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="mt-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               {[
                 { label: 'Open', value: 100 },
@@ -157,8 +378,11 @@ export function DeviceGrid({
                   <button
                     key={preset.label}
                     type="button"
-                    onClick={() => onSetShutters(preset.value, `${preset.label} preset`)}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    onClick={() => {
+                      triggerShutterHaptic('major');
+                      onSetShutters(preset.value, `${preset.label} preset`, true);
+                    }}
+                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-charcoal text-white'
                         : 'bg-stone-soft text-charcoal-ink hover:bg-[#DFD9CE]'
@@ -182,8 +406,10 @@ export function DeviceGrid({
             </div>
           </div>
         </article>
+        )}
 
         {/* 2. Climate / HVAC */}
+        {show('climate') && (
         <article
           aria-label="Climate HVAC"
           className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
@@ -277,8 +503,10 @@ export function DeviceGrid({
             />
           </div>
         </article>
+        )}
 
         {/* 3. Fridge & Kitchen Safety */}
+        {show('fridge') && (
         <article
           aria-label="Fridge and Kitchen Safety"
           className={`flex flex-col justify-between rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4.5 transition-all duration-200 ${
@@ -321,23 +549,34 @@ export function DeviceGrid({
               </button>
             </div>
 
-            {/* 3h Thermal Cutoff Safety Indicator */}
+            {/* 3h Thermal Cutoff + Live Stove Burner Indicator */}
             <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-stone-soft/80 border border-stone-border px-3 py-2">
               <div className="min-w-0">
                 <div className="text-[12px] font-semibold text-charcoal-ink leading-tight">
-                  3h Thermal Cutoff
+                  Stove · {activeBurners.length > 0 ? `${activeBurners.length} Burner On` : 'All Off'}
                 </div>
                 <div className="font-mono text-[10.5px] text-taupe tabular-nums">
-                  Stove guard · {state.fridge.thermalCutoffHoursRemaining.toFixed(1)}h left
+                  3h guard · {state.fridge.thermalCutoffHoursRemaining.toFixed(1)}h left
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onResetThermalCutoff}
-                className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-[10.5px] font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
-              >
-                Reset
-              </button>
+              <div className="flex items-center gap-1">
+                {activeBurners.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onStoveAllOff}
+                    className="rounded-full bg-red-alert px-2 py-1 text-[10.5px] font-bold text-white hover:brightness-105 cursor-pointer whitespace-nowrap"
+                  >
+                    Kill
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onResetThermalCutoff}
+                  className="rounded-full bg-ivory border border-stone-border px-2.5 py-1 text-[10.5px] font-semibold text-charcoal-ink hover:bg-white cursor-pointer whitespace-nowrap"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           </div>
 
@@ -368,10 +607,13 @@ export function DeviceGrid({
             </div>
           </div>
         </article>
+        )}
 
         {/* 4. Room Intercom */}
+        {show('intercom') && (
         <RoomIntercom
           target={state.intercom.target}
+          targets={intercomTargets}
           onSelectTarget={onSelectIntercomTarget}
           micMute={state.micMute}
           lastPageAt={state.intercom.lastPageAt}
@@ -379,40 +621,74 @@ export function DeviceGrid({
           highlighted={match('intercom').highlighted}
           dimmed={match('intercom').dimmed}
         />
+        )}
       </div>
+      )}
 
-      {/* Secondary Row: Lighting & Scenes + Locks & Fail-Open Fire Rule */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {/* Secondary Row: Lighting (Hue & Govee) + Locks & Water Pressure + Fireplace */}
+      {secondaryCount > 0 && (
+      <div className={`grid grid-cols-1 gap-3 ${secondaryGridCols}`}>
         {/* Lighting & Scenes Card */}
+        {showLighting && (
         <article
           aria-label="Lighting and Scenes"
-          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] px-4 py-2.5 transition-all duration-200 ${
-            match('lighting').highlighted
-              ? 'border-cobalt ring-2 ring-cobalt/20'
-              : 'border-stone-border'
-          } ${match('lighting').dimmed ? 'opacity-55' : 'opacity-100'}`}
+          className={`flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
+            secondaryCount === 3 ? '' : 'sm:flex-row sm:items-center'
+          } border-stone-border`}
         >
-          <div className="flex items-center gap-3 min-w-[165px]">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                state.lighting.enabled
-                  ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
-                  : 'bg-stone-soft border-stone-border text-taupe'
-              }`}
-            >
-              <Lightbulb className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight">
-                Lighting
-              </h3>
-              <div className="font-mono text-[12px] text-taupe tabular-nums">
-                {state.lighting.enabled ? `${state.lighting.brightness}% · ${state.lighting.scene}` : 'Off'}
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                  activeLighting.enabled
+                    ? 'bg-[#FFF3D1] border-[#E7C97B] text-[#9A6808]'
+                    : 'bg-stone-soft border-stone-border text-taupe'
+                }`}
+              >
+                <Lightbulb className="h-4.5 w-4.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h3 className="text-[15px] font-bold text-charcoal-ink leading-tight whitespace-nowrap">
+                    {selectedRoom === 'All Home' ? 'Lighting' : `${selectedRoom} Lighting`}
+                  </h3>
+                  {(state.lightingBridges.hueEnabled || state.lightingBridges.goveeEnabled) && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full bg-stone-soft border border-stone-border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-charcoal-ink whitespace-nowrap"
+                      title="Synced via local Philips Hue Bridge & Govee LAN UDP"
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: state.lightingBridges.accentHex }}
+                        aria-hidden="true"
+                      />
+                      {[
+                        state.lightingBridges.hueEnabled ? 'Hue' : null,
+                        state.lightingBridges.goveeEnabled ? 'Govee' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  )}
+                </div>
+                <div className="font-mono text-[11.5px] text-taupe tabular-nums">
+                  {activeLighting.enabled ? `${activeLighting.brightness}% · ${activeLighting.scene}` : 'Off'}
+                </div>
               </div>
             </div>
+
+            {secondaryCount === 3 && (
+              <ToggleSwitch
+                size="sm"
+                checked={activeLighting.enabled}
+                onChange={onToggleLighting}
+                label="Toggle room lighting"
+                activeColor="charcoal"
+              />
+            )}
           </div>
 
-          <div className="flex-1 min-w-[140px]">
+          <div className={secondaryCount === 3 ? 'w-full' : 'flex-1 min-w-[120px]'}>
             <label htmlFor="lighting-slider" className="sr-only">
               Lighting brightness percentage
             </label>
@@ -421,8 +697,8 @@ export function DeviceGrid({
               type="range"
               min={0}
               max={100}
-              value={state.lighting.brightness}
-              disabled={!state.lighting.enabled}
+              value={activeLighting.brightness}
+              disabled={!activeLighting.enabled}
               onChange={(e) => onSetLightingBrightness(Number(e.target.value))}
               className="orbit-slider"
               style={lightStyle}
@@ -431,7 +707,7 @@ export function DeviceGrid({
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             {(['Cooking', 'Evening', 'Night'] as LightingScene[]).map((scene) => {
-              const active = state.lighting.enabled && state.lighting.scene === scene;
+              const active = activeLighting.enabled && activeLighting.scene === scene;
               return (
                 <button
                   key={scene}
@@ -448,111 +724,147 @@ export function DeviceGrid({
                 </button>
               );
             })}
-            <div className="ml-1 pl-2 border-l border-stone-border">
+            {secondaryCount !== 3 && (
+              <div className="ml-1 pl-2 border-l border-stone-border">
+                <ToggleSwitch
+                  size="sm"
+                  checked={activeLighting.enabled}
+                  onChange={onToggleLighting}
+                  label="Toggle room lighting"
+                  activeColor="charcoal"
+                />
+              </div>
+            )}
+          </div>
+        </article>
+        )}
+
+        {/* Door Locks, Water Main Valve & Fail-Open Fire Rule */}
+        {showSafety && (
+        <article
+          aria-label="Door Locks and Fail-Open Safety"
+          className={`flex flex-col justify-between gap-2.5 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] p-4 transition-all duration-200 ${
+            state.safety.fireRuleTriggered
+              ? 'border-red-alert ring-2 ring-red-alert/25'
+              : 'border-stone-border'
+          }`}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Front Door Lock */}
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                    state.safety.frontDoorLocked
+                      ? 'bg-sage/20 border-sage/40 text-pine'
+                      : 'bg-amber-warn/20 border-amber-warn/50 text-[#8A5D0A]'
+                  }`}
+                >
+                  {state.safety.frontDoorLocked ? (
+                    <Lock className="h-3.5 w-3.5" />
+                  ) : (
+                    <Unlock className="h-3.5 w-3.5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-bold text-charcoal-ink leading-tight truncate">
+                    Front Door
+                  </div>
+                  <div className="font-mono text-[10px] text-taupe">
+                    {state.safety.frontDoorLocked ? 'Locked' : 'Unlatched'}
+                  </div>
+                </div>
+              </div>
               <ToggleSwitch
                 size="sm"
-                checked={state.lighting.enabled}
-                onChange={onToggleLighting}
-                label="Toggle room lighting"
-                activeColor="charcoal"
+                checked={state.safety.frontDoorLocked}
+                onChange={onToggleFrontDoorLock}
+                label="Front Door Lock"
+                activeColor="pine"
+              />
+            </div>
+
+            {/* Water Main Valve */}
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-stone-soft/65 border border-stone-border px-2.5 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                    state.safety.waterMainOpen
+                      ? 'bg-cobalt/12 border-cobalt/30 text-cobalt'
+                      : 'bg-stone-soft border-stone-border text-taupe'
+                  }`}
+                >
+                  <Droplets className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-bold text-charcoal-ink leading-tight truncate">
+                    Water Main
+                  </div>
+                  <div className="font-mono text-[10px] text-taupe tabular-nums truncate">
+                    {state.safety.waterMainOpen ? `${state.water.pressurePsi} PSI` : 'Off'} ·{' '}
+                    <span
+                      className={
+                        pipeHealth.worstRisk === 'Risk'
+                          ? 'text-red-alert font-semibold'
+                          : pipeHealth.worstRisk === 'Watch'
+                          ? 'text-[#9A6808] font-semibold'
+                          : 'text-pine'
+                      }
+                    >
+                      {pipeHealth.worstRisk}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <ToggleSwitch
+                size="sm"
+                checked={state.safety.waterMainOpen}
+                onChange={onToggleWaterMain}
+                label="Water Main Valve"
+                activeColor="cobalt"
               />
             </div>
           </div>
-        </article>
-
-        {/* Door Locks, Water Main Valve & Fail-Open Fire Rule */}
-        <article
-          aria-label="Door Locks and Fail-Open Safety"
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ivory border shadow-[var(--shadow-card)] px-4 py-2.5 transition-all duration-200 ${
-            state.safety.fireRuleTriggered
-              ? 'border-red-alert ring-2 ring-red-alert/25'
-              : match('safety').highlighted
-              ? 'border-cobalt ring-2 ring-cobalt/20'
-              : 'border-stone-border'
-          } ${match('safety').dimmed ? 'opacity-55' : 'opacity-100'}`}
-        >
-          {/* Front Door Lock */}
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                state.safety.frontDoorLocked
-                  ? 'bg-sage/20 border-sage/40 text-pine'
-                  : 'bg-amber-warn/20 border-amber-warn/50 text-[#8A5D0A]'
-              }`}
-            >
-              {state.safety.frontDoorLocked ? (
-                <Lock className="h-4 w-4" />
-              ) : (
-                <Unlock className="h-4 w-4" />
-              )}
-            </div>
-            <div>
-              <div className="text-[13px] font-bold text-charcoal-ink leading-tight">
-                Front Door
-              </div>
-              <div className="font-mono text-[10.5px] text-taupe">
-                {state.safety.frontDoorLocked ? 'Locked' : 'Unlatched'}
-              </div>
-            </div>
-            <ToggleSwitch
-              size="sm"
-              checked={state.safety.frontDoorLocked}
-              onChange={onToggleFrontDoorLock}
-              label="Front Door Lock"
-              activeColor="pine"
-            />
-          </div>
-
-          {/* Water Main Valve */}
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                state.safety.waterMainOpen
-                  ? 'bg-cobalt/12 border-cobalt/30 text-cobalt'
-                  : 'bg-stone-soft border-stone-border text-taupe'
-              }`}
-            >
-              <Droplets className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-[13px] font-bold text-charcoal-ink leading-tight">
-                Water Main
-              </div>
-              <div className="font-mono text-[10.5px] text-taupe">
-                {state.safety.waterMainOpen ? 'Open' : 'Shutoff'}
-              </div>
-            </div>
-            <ToggleSwitch
-              size="sm"
-              checked={state.safety.waterMainOpen}
-              onChange={onToggleWaterMain}
-              label="Water Main Valve"
-              activeColor="cobalt"
-            />
-          </div>
 
           {/* Fail-Open Fire Rule Simulator */}
-          {state.safety.fireRuleTriggered ? (
-            <button
-              type="button"
-              onClick={onResetFireRule}
-              className="flex items-center gap-1.5 rounded-full bg-charcoal px-3.5 py-2 text-[12px] font-bold text-white hover:bg-charcoal-ink cursor-pointer whitespace-nowrap"
-            >
-              <Flame className="h-3.5 w-3.5 text-amber-warn" />
-              <span>Clear Fire Alert</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onTriggerFireRule}
-              className="flex items-center gap-1.5 rounded-full bg-red-alert/12 border border-red-alert/40 px-3.5 py-2 text-[12px] font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Flame className="h-3.5 w-3.5 shrink-0" />
-              <span>Fail-Open Fire Rule</span>
-            </button>
-          )}
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10.5px] text-taupe">
+              Emergency egress interlock
+            </span>
+            {state.safety.fireRuleTriggered ? (
+              <button
+                type="button"
+                onClick={onResetFireRule}
+                className="flex items-center gap-1.5 rounded-full bg-charcoal px-3.5 py-1.5 text-[11.5px] font-bold text-white hover:bg-charcoal-ink cursor-pointer whitespace-nowrap"
+              >
+                <Flame className="h-3.5 w-3.5 text-amber-warn" />
+                <span>Clear Fire Alert</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onTriggerFireRule}
+                className="flex items-center gap-1.5 rounded-full bg-red-alert/12 border border-red-alert/40 px-3.5 py-1.5 text-[11.5px] font-bold text-red-alert hover:bg-red-alert hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Flame className="h-3.5 w-3.5 shrink-0" />
+                <span>Fail-Open Fire Rule</span>
+              </button>
+            )}
+          </div>
         </article>
+        )}
+
+        {/* Fireplace Control Card */}
+        {showFireplace && (
+          <FireplaceCard
+            fireplace={state.fireplace}
+            onToggleEnabled={onToggleFireplaceEnabled}
+            onSelectLevel={onSelectFireplaceLevel}
+            onToggleChildLock={onToggleFireplaceChildLock}
+          />
+        )}
       </div>
+      )}
     </div>
   );
 }
@@ -560,35 +872,59 @@ export function DeviceGrid({
 function ShutterPreview({
   position,
   enabled,
+  isDragging,
+  isSettling,
 }: {
   position: number;
   enabled: boolean;
+  isDragging: boolean;
+  isSettling: boolean;
 }) {
   // Higher position = more open sky visible; slats compact toward the top
-  const closedRatio = (100 - position) / 100;
+  const openRatio = position / 100;
+  const closedRatio = 1 - openRatio;
   const slatCount = 7;
   const coverHeight = Math.max(8, closedRatio * 46);
+  const tiltDeg = Math.round(openRatio * 55);
 
   return (
     <div
       aria-hidden="true"
-      className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 border-[#B5AFA5] bg-gradient-to-b from-[#A9C4E2] to-[#DCE8F3] shadow-[inset_0_2px_4px_rgba(31,36,33,0.18)]"
+      className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-gradient-to-b from-[#9EC0E5] via-[#C6DCF0] to-[#E6EEF6] transition-all duration-200 ${
+        isDragging
+          ? 'border-cobalt ring-2 ring-cobalt/25 scale-[1.04] shadow-[0_6px_14px_-4px_rgba(43,89,195,0.3)]'
+          : isSettling
+          ? 'border-cobalt/70 scale-[1.02] shadow-[inset_0_2px_4px_rgba(31,36,33,0.18)]'
+          : 'border-[#B5AFA5] shadow-[inset_0_2px_4px_rgba(31,36,33,0.18)]'
+      }`}
     >
-      {/* Window mullion */}
-      <div className="absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-white/60" />
-      <div className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-white/60" />
-
-      {/* Adjustable louver stack */}
+      {/* Dynamic daylight sheen */}
       <div
-        className={`absolute inset-x-0 top-0 flex flex-col justify-between bg-[#D5D1CA]/90 border-b-2 border-[#9B958C] px-0.5 py-0.5 transition-all duration-150 ${
-          enabled ? 'opacity-100' : 'opacity-65'
-        }`}
-        style={{ height: `${coverHeight}px` }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-transparent transition-opacity duration-150"
+        style={{ opacity: 0.25 + openRatio * 0.7 }}
+      />
+
+      {/* Window mullion */}
+      <div className="absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-white/65" />
+      <div className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-white/65" />
+
+      {/* Adjustable louver stack with live slat tilt */}
+      <div
+        className={`absolute inset-x-0 top-0 flex flex-col justify-between bg-[#D5D1CA]/92 border-b-2 border-[#9B958C] px-0.5 py-0.5 ${
+          isDragging ? 'transition-none' : 'transition-[height,opacity] duration-200 ease-out'
+        } ${enabled ? 'opacity-100' : 'opacity-65'}`}
+        style={{
+          height: `${coverHeight}px`,
+          perspective: '180px',
+        }}
       >
         {Array.from({ length: slatCount }).map((_, idx) => (
           <span
             key={idx}
-            className="block h-[2px] w-full rounded-xs bg-[#F6F4EF] shadow-[0_1px_0_rgba(95,90,82,0.4)]"
+            className="block h-[2px] w-full rounded-xs bg-[#F6F4EF] shadow-[0_1px_0_rgba(95,90,82,0.42)] transition-transform duration-150"
+            style={{
+              transform: `rotateX(${tiltDeg}deg)`,
+            }}
           />
         ))}
       </div>

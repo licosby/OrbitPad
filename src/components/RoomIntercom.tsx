@@ -5,6 +5,7 @@ import type { IntercomRoom } from '../types/hestia';
 
 interface RoomIntercomProps {
   target: IntercomRoom;
+  targets?: IntercomRoom[];
   onSelectTarget: (room: IntercomRoom) => void;
   micMute: boolean;
   lastPageAt: string | null;
@@ -42,6 +43,7 @@ function playLocalChime(frequency = 660) {
 
 export function RoomIntercom({
   target,
+  targets = INTERCOM_ROOMS,
   onSelectTarget,
   micMute,
   lastPageAt,
@@ -142,7 +144,7 @@ export function RoomIntercom({
 
           {/* Room Targets */}
           <div className="flex flex-wrap gap-1.5 min-w-0">
-            {INTERCOM_ROOMS.map((room) => {
+            {targets.map((room) => {
               const active = target === room;
               return (
                 <button
