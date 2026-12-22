@@ -69,12 +69,12 @@ export function LocalCommandBar({
                 Hestia OS • Local AI
               </div>
               <div className="flex items-center gap-1.5 font-mono text-[10.5px] text-taupe whitespace-nowrap">
-                <span>Transformers.js / SmolLM2</span>
+                <span>On-device • Private</span>
                 {modelStatus.state === 'standby' ? (
                   <button
                     type="button"
                     onClick={onLoadModels}
-                    title="Optionally download & cache quantized ONNX weights locally (WebGPU/WASM)"
+                    title="Optionally cache local command models on this device"
                     className="inline-flex items-center gap-1 rounded bg-stone-soft px-1.5 py-0.5 text-[10px] font-semibold text-charcoal-ink hover:bg-[#DFD9CE] cursor-pointer"
                   >
                     <Download className="h-2.5 w-2.5" />
@@ -112,12 +112,12 @@ export function LocalCommandBar({
               aria-label={
                 micMute
                   ? 'Voice command disabled by Mic Mute switch'
-                  : 'Use local Whisper voice command'
+                  : 'Use local voice command'
               }
               title={
                 micMute
                   ? 'Hardware Mic Mute is active'
-                  : 'Local voice command (whisper-tiny.en)'
+                  : 'Local voice command'
               }
               className={`rounded-full p-1 transition-colors shrink-0 ${
                 micMute

@@ -356,7 +356,7 @@ export default function App() {
     workerRef.current.postMessage({ type: 'INIT_MODELS' });
     appendLog(
       'Local model cache requested',
-      'Loading quantized @huggingface/transformers weights into browser cache.',
+      'Caching local command engine on-device for offline use.',
       'info',
       'ai',
       'All Home'
@@ -1176,7 +1176,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full bg-putty text-charcoal-ink">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-3.5 py-2.5 sm:px-5 sm:py-3">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-3.5 pt-2.5 pb-20 sm:px-5 sm:pt-3 sm:pb-24">
         {/* 1. Top Pill Navigation Bar */}
         <TopNav
           selectedRoom={state.selectedRoom}
